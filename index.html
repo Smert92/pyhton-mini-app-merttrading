@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02040c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MertAlgo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>MERTTRADİNGALGOBOTH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02040c;--p:rgba(7,12,28,.84);--ink:#dfeaff;--mute:#7385ae;--line:#17274d;--up:#2dffb0;--dn:#ff4d79;--acc:#ffb347;--blue:#46d9ff;--vio:#a78bff;--on:#02040c;
+--fh:Orbitron,"Arial Narrow",system-ui,sans-serif;--fm:"JetBrains Mono","Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:8px;min-width:1200px;-webkit-text-size-adjust:100%;color:var(--ink);font:12px/1.45 var(--fm);
+background:radial-gradient(ellipse at 8% 0%,rgba(70,217,255,.13),transparent 42%),radial-gradient(ellipse at 95% 12%,rgba(167,139,255,.15),transparent 40%),radial-gradient(ellipse at 40% 105%,rgba(255,110,40,.10),transparent 45%),var(--bg);background-attachment:fixed}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.mono{font-family:var(--fm)}.up{color:var(--up)}.dn{color:var(--dn)}.note{font-size:10.5px;color:var(--mute)}
+em{font-style:normal;color:var(--mute);margin:0 12px}
+.pn{background:var(--p);border:1px solid var(--line);border-radius:6px;padding:10px;position:relative;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pn:before{content:"";position:absolute;left:0;top:0;width:34px;height:2px;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 10px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:#a9c6ff;margin-bottom:8px}
+.ph>span:first-child:before{content:"●";color:var(--blue);margin-right:6px;font-size:8px}
+.ph .note{letter-spacing:0;text-transform:none;font-weight:400}
+.hdr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:8px 12px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--vio));color:var(--on);font:700 13px var(--fh);display:grid;place-items:center;box-shadow:0 0 16px rgba(70,217,255,.5)}
+h1{font:700 19px/1 var(--fh);letter-spacing:.05em;margin:0;background:linear-gradient(90deg,var(--blue),var(--vio) 60%,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpis{display:flex;gap:18px;justify-content:center}
+.kpi span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kpi b{font:700 14px var(--fm)}.kpi.big b{font:700 22px var(--fh);color:var(--up);text-shadow:0 0 14px rgba(45,255,176,.45)}
+.hr{text-align:right}.hr #clk{font-size:15px;letter-spacing:.06em}
+.chip{display:inline-block;margin:3px 0 0 6px;font:700 9px var(--fm);letter-spacing:.12em;padding:2px 7px;border-radius:3px;border:1px solid var(--blue);color:var(--blue)}
+.chip .dot{margin-right:5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dn);box-shadow:0 0 8px var(--dn);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.25}}
+.tkw{display:flex;align-items:stretch;margin:6px 0;border:1px solid var(--line);border-radius:4px;background:rgba(70,217,255,.05);overflow:hidden}
+.tkl{background:var(--dn);color:#fff;font:700 10px var(--fm);letter-spacing:.14em;padding:5px 10px;white-space:nowrap}
+.tk{overflow:hidden;white-space:nowrap;flex:1;padding:5px 0;font-size:11px}
+.tki{display:inline-block;animation:tk 60s linear infinite}.blk{display:inline-block;min-width:1100px;padding-right:50px}
+@keyframes tk{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tki,.dot{animation:none}}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:8px;align-items:start}
+.col{display:grid;gap:8px;min-width:0}
+.bh{padding:0;overflow:hidden;border-color:#5a3a22;box-shadow:0 0 30px rgba(255,120,30,.2)}
+.bh:before{display:none}.bh img{display:block;width:100%;height:auto}
+.bhcap{position:absolute;left:10px;bottom:8px;display:flex;flex-direction:column;font-size:9px;letter-spacing:.2em;color:#ffcfa0;text-shadow:0 0 8px #000}
+.bhcap b{font:700 11px var(--fh);letter-spacing:.24em}
+.bhs{margin:-2px 2px 0;letter-spacing:.04em}
+svg{width:100%;display:block}
+polyline,line{filter:drop-shadow(0 0 2px currentColor)}
+.leg{display:flex;gap:12px;font-size:10px;color:var(--mute);flex-wrap:wrap;margin-top:4px}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px;border-radius:2px}
+.btns{display:flex;gap:8px;margin-top:8px}
+button{font:700 10px var(--fm);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--blue);background:transparent;color:var(--blue);border-radius:4px;padding:8px 10px;flex:1;cursor:pointer}
+button.main{background:linear-gradient(90deg,var(--blue),var(--vio));color:var(--on);border:0;box-shadow:0 0 16px rgba(70,217,255,.4)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:9.5px;color:var(--mute);display:block;letter-spacing:.05em;text-transform:uppercase}
+input[type=range],select,input[type=number]{width:100%;accent-color:var(--blue)}
+select,input[type=number]{padding:4px 6px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)}
+.sw{display:flex;align-items:center;gap:7px}.sw label{color:var(--ink);text-transform:none;font-size:11px;letter-spacing:0}
+.nl{list-style:none;margin:6px 0 0;padding:0;font-size:11px}.nl li{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:8px}.nl li:first-child{border:0}
+.pl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12px}.pl:first-child{border:0}
+.g{font-size:9.5px;color:var(--mute);display:block}
+.tabs{display:flex;gap:5px;overflow-x:auto}.tabs.wrap{flex-wrap:wrap;margin-bottom:6px}.tabs button{flex:none;padding:5px 8px;font-size:9px}.tabs button.on{background:var(--blue);color:var(--on);box-shadow:0 0 12px rgba(70,217,255,.5)}
+.scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{position:sticky;top:0;background:#070d20;font:700 9px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:right;padding:5px 5px;z-index:1}th:first-child,td:first-child{text-align:left}
+td{padding:4px 5px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+tr.r{cursor:pointer}tr.sel td{background:rgba(70,217,255,.1)}tr.held td:first-child{box-shadow:inset 3px 0 var(--acc)}
+.off td{opacity:.38}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mc{border:1px solid var(--line);border-radius:4px;padding:5px 7px;background:rgba(70,217,255,.05);cursor:pointer}
+.mc.on{border-color:var(--blue);box-shadow:0 0 12px rgba(70,217,255,.4)}
+.mh{display:flex;justify-content:space-between;font-size:11px}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:3px}
+.hc{height:31px;border-radius:3px;border:1px solid transparent;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:8.5px;line-height:1.15;cursor:pointer;background:rgba(120,140,190,.13);color:var(--mute)}
+.hc.u{background:rgba(45,255,176,.2);color:var(--up)}.hc.d{background:rgba(255,77,121,.18);color:var(--dn)}
+.hc.h{outline:1.5px solid var(--acc);outline-offset:-1px}.hc.o{opacity:.32}.hc b{font-weight:700}.hc i{font-style:normal;opacity:.85}
+.log{max-height:400px;overflow:auto}
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:4px 6px;padding:6px 7px;margin-bottom:5px;border:1px solid var(--line);border-left:3px solid var(--line);border-radius:3px;background:rgba(10,18,40,.55);font-size:11px}
+.row:has(.up){border-left-color:var(--up)}.row:has(.dn){border-left-color:var(--dn)}
+.row i{font-style:normal;color:var(--mute)}.row .r{color:var(--mute);font-size:10px;grid-column:2/4}
+.tag{font:700 9px var(--fm);letter-spacing:.06em;padding:1px 5px;border-radius:3px;border:1px solid currentColor;margin-right:5px;display:inline-block}
+.rules{line-height:1.6}.foot{margin:10px 4px 4px}
+
+@media (max-width:900px){
+body{min-width:0;padding:8px;font-size:13px}
+.hdr{grid-template-columns:1fr;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;justify-content:stretch}
+.kpi.big{grid-column:1/-1}.kpi.big b{font-size:26px}
+.hr{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.grid{display:flex;flex-direction:column;gap:8px}.col{display:contents}
+#p-bh,#bhs{order:1}#p-eq{order:2}#p-chart{order:3}#p-open{order:4}#p-minis{order:5}#p-plat{order:6}#p-news{order:7}#p-log{order:8}#p-heat{order:9}#p-list{order:10}#p-set{order:11}#p-rules{order:12}
+.bh img{height:140px;object-fit:cover}
+.mini{grid-template-columns:1fr 1fr}
+.heat{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}.hc{height:36px}
+button{padding:12px 10px;font-size:11px;touch-action:manipulation}.tabs button{padding:9px 11px}
+select,input[type=number]{padding:9px 8px;font-size:16px}
+.scroll{max-height:380px}.log{max-height:340px}
+.blk{min-width:640px}
+#px{height:230px!important}
+.tkl{padding:6px 8px}
+}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="hdr pn">
+  <div class="brand"><div class="logo">MT</div><h1>MERTTRADİNGALGOBOTH</h1></div>
+  <div class="kpis">
+    <div class="kpi big"><span>Toplam bakiye</span><b id="bal" class="mono">$1000</b></div>
+    <div class="kpi"><span>Getiri</span><b id="pnl" class="mono">+0.0%</b></div>
+    <div class="kpi"><span>Açık pozisyon</span><b id="cnt">açık: 0</b></div>
+    <div class="kpi"><span>İşlem</span><b id="n">0</b></div>
+    <div class="kpi"><span>Kazanç</span><b id="w" class="up">0</b></div>
+    <div class="kpi"><span>Kayıp</span><b id="l" class="dn">0</b></div>
+    <div class="kpi"><span>Kazanma</span><b id="wr">—</b></div>
+    <div class="kpi"><span>Maks. düşüş</span><b id="dd">0%</b></div>
+  </div>
+  <div class="hr"><div id="clk" class="mono"></div><div><span class="chip"><i class="dot"></i>CANLI AKIŞ</span><span class="chip">PAPER</span></div></div>
+</header>
+<div class="tkw"><span class="tkl">● AKIŞ</span><div class="tk" id="tk"></div></div>
+
+<div class="grid">
+ <div class="col">
+  <div id="p-bh" class="pn bh"><img src="blackhole.gif" alt="Kara delik animasyonu"><div class="bhcap"><b>EVENT HORIZON</b><span>merttradingalgoboth</span></div></div>
+  <div class="note bhs" id="bhs"></div>
+  <div id="p-eq" class="pn"><div class="ph"><span>Cüzdan · bakiye eğrisi</span></div>
+    <svg id="eq" viewBox="0 0 300 80" preserveAspectRatio="none" style="height:80px" aria-label="Bakiye eğrisi"></svg>
+    <div class="btns"><button class="main" id="go">Başlat</button><button id="reset">Sıfırla</button></div></div>
+  <div id="p-plat" class="pn"><div class="ph"><span>İşlem yapılacak piyasalar</span></div><div class="tabs wrap" id="plat"></div><div class="note" id="pnote"></div></div>
+  <div id="p-set" class="pn"><div class="ph"><span>Parametreler</span></div>
+  <div class="set">
+  <div><label>İşlem başı risk: <b id="rv">0.5</b>%</label><input type="range" id="risk" min="0.25" max="3" step="0.25" value="0.5"></div>
+  <div><label>Maks. açık pozisyon: <b id="mv">8</b></label><input type="range" id="maxp" min="1" max="24" step="1" value="8"></div>
+  <div><label>T3 periyot</label><input type="number" id="per" value="8" min="2" max="50"></div>
+  <div><label>T3 faktör</label><input type="number" id="fac" value="0.7" min="0.1" max="1" step="0.1"></div>
+  <div><label>Onay mum sayısı</label><input type="number" id="conf" value="3" min="1" max="10"></div>
+  <div><label>EMA21 altında çıkış</label><select id="eexit"><option value="1" selected>İlk kapanışta</option><option value="3">3 mum onayıyla</option></select></div>
+  <div><label>Piyasa rejimi</label><select id="mkt"><option value="trend">Trendli</option><option value="mix" selected>Karışık</option><option value="flat">Yatay</option></select></div>
+  <div><label>Hız</label><select id="spd"><option value="700">Normal</option><option value="250" selected>Hızlı</option><option value="80">Çok hızlı</option></select></div>
+  <div><label>Haber giriş eşiği (≥)</label><input type="number" id="nthr" value="0.6" min="0.3" max="1" step="0.05"></div>
+  <div><label>Haber stop eşiği (≤ −)</label><input type="number" id="nstop" value="0.5" min="0.3" max="1" step="0.05"></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="newson" checked><label for="newson">Haber ajanı açık (veto, onay, haber stopu)</label></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="newsent" checked><label for="newsent">Habere göre giriş</label></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="live" checked><label for="live">Canlı haber (news.json / news_server.py)</label></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="mtf" checked><label for="mtf">Çoklu zaman dilimi filtresi (G / 1S / 2S)</label></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="follow" checked><label for="follow">Grafik işlemi otomatik takip etsin</label></div>
+</div>
+  </div>
+ </div>
+
+ <div class="col">
+  <div id="p-chart" class="pn"><div class="ph"><span id="ct">Canlı grafik</span></div>
+    <svg id="px" viewBox="0 0 300 150" preserveAspectRatio="none" style="height:250px" aria-label="Fiyat, T3 ve EMA21"></svg>
+    <div class="leg"><span><i style="background:var(--ink)"></i>Fiyat</span><span><i style="background:var(--acc)"></i>T3</span><span><i style="background:var(--blue)"></i>EMA21</span><span class="up">▲ al</span><span class="dn">▼ sat</span><span>◆ haber</span></div></div>
+  <div id="p-minis" class="pn"><div class="ph"><span>Açık pozisyon grafikleri</span></div><div class="mini" id="minis"></div></div>
+  <div id="p-heat" class="pn"><div class="ph"><span>Piyasa ısı haritası</span><span class="note">yeşil: onaylı al · kırmızı: EMA21 altı · sarı çerçeve: pozisyon</span></div><div class="heat" id="heat"></div></div>
+  <div id="p-list" class="pn"><div class="ph"><span>Enstrüman listesi</span></div>
+    <div class="tabs wrap" id="tabs"></div><div class="note" id="univ" style="margin-bottom:6px"></div>
+    <div class="scroll"><table><thead><tr><th>Sembol</th><th>Fiyat</th><th>Değ.</th><th>Trend 15dk</th><th>Rejim</th><th>Haber</th><th>Durum</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="note" style="margin:6px 0 0">Satıra veya ısı haritasına dokun: grafik. ▲✓ onaylı · △2/3 onay bekliyor. Soluk satırlar işlem dışı.</p></div>
+ </div>
+
+ <div class="col">
+  <div id="p-open" class="pn"><div class="ph"><span>Açık pozisyonlar</span></div><div id="open"><div class="note">Henüz yok.</div></div></div>
+  <div id="p-news" class="pn"><div class="ph"><span>Global haber akışı</span><span class="note" id="nstate"></span></div><div class="note" id="lstat"></div><ul class="nl" id="nlist"></ul></div>
+  <div id="p-log" class="pn"><div class="ph"><span>Canlı işlemler · karar izi</span></div><div class="log" id="log"><div class="note" style="padding:8px 0">Başlat’a bas.</div></div></div>
+  <div id="p-rules" class="pn"><div class="ph"><span>Strateji</span></div><div class="note rules">Her zaman diliminde: fiyat &gt; T3 ve &gt; EMA21, 3 mum onayı = AL. Çıkış: 3 mum T3 altı veya EMA21 altı. Günlük (G) al konumunda 15 dk sinyali; G sat ise 1S ve 2S ikisi de al konumundaysa 15 dk ile alınır. Güçlü olumlu haber girişi, olumsuz haber stopu tetikler. Yalnız alış yönlü.</div></div>
+ </div>
+</div>
+<p class="note foot">Tüm fiyatlar ve haberler rastgele üretilir; semboller ve başlangıç fiyatları yalnızca örnektir, gerçek piyasa verisi değildir. Haberin ardından fiyat çoğunlukla o yönde hareket eder (tasarım gereği). Canlı haber açıkken haberler gerçek kanallardan gelir (news.json, yaklaşık 2 saat gecikmeli) ama fiyatlar yine simülasyondur. Yatırım tavsiyesi değildir.</p>
+
+<script>
+
+const $=id=>document.getElementById(id);
+const START=10000,STEP=900,HL=6*3600,LEV=5;
+const U=[["BTC-USD","Kripto","Bitcoin",90000,0.006],["ETH-USD","Kripto","Ethereum",3000,0.007],["SOL-USD","Kripto","Solana",140,0.009],["XRP-USD","Kripto","XRP",2.2,0.008],["BNB-USD","Kripto","BNB",600,0.006],["DOGE-USD","Kripto","Dogecoin",0.15,0.01],["ADA-USD","Kripto","Cardano",0.75,0.009],["AVAX-USD","Kripto","Avalanche",35,0.009],["LINK-USD","Kripto","Chainlink",15,0.009],["DOT-USD","Kripto","Polkadot",6,0.009],["LTC-USD","Kripto","Litecoin",90,0.008],["TRX-USD","Kripto","Tron",0.2,0.008],["TON-USD","Kripto","Toncoin",5.5,0.009],["SHIB-USD","Kripto","Shiba Inu",2e-05,0.012],["NEAR-USD","Kripto","NEAR Protocol",5,0.01],["SUI-USD","Kripto","Sui",3.5,0.011],["UNI-USD","Kripto","Uniswap",12,0.01],
+["EURUSD","Forex","EUR/USD",1.06,0.0012],["GBPUSD","Forex","GBP/USD",1.27,0.0014],["USDJPY","Forex","USD/JPY",150,0.0014],["USDTRY","Forex","USD/TRY",34,0.0016],["AUDUSD","Forex","AUD/USD",0.65,0.0013],["USDCHF","Forex","USD/CHF",0.88,0.0012],["USDCAD","Forex","USD/CAD",1.4,0.0012],["NZDUSD","Forex","NZD/USD",0.59,0.0014],["EURGBP","Forex","EUR/GBP",0.83,0.001],["EURJPY","Forex","EUR/JPY",159,0.0015],["GBPJPY","Forex","GBP/JPY",190,0.0017],["USDCNH","Forex","USD/CNH",7.2,0.0008],
+["XAUUSD","Emtia","Altın",2650,0.0025],["XAGUSD","Emtia","Gümüş",31,0.004],["XPTUSD","Emtia","Platin",950,0.004],["XPDUSD","Emtia","Paladyum",980,0.005],["WTI","Emtia","WTI Ham Petrol",70,0.005],["BRENT","Emtia","Brent Petrol",74,0.005],["NATGAS","Emtia","Doğalgaz",3,0.008],["COPPER","Emtia","Bakır",4.5,0.004],["WHEAT","Emtia","Buğday",5.5,0.006],["CORN","Emtia","Mısır",4.4,0.005],["SOYBEAN","Emtia","Soya",10,0.005],["COFFEE","Emtia","Kahve",3.2,0.008],["SUGAR","Emtia","Şeker",0.2,0.006],["COTTON","Emtia","Pamuk",0.7,0.005],["COCOA","Emtia","Kakao",9000,0.012],["GASOLINE","Emtia","Benzin",2.1,0.006],
+["AAPL","Nasdaq/ABD","Apple",230,0.004],["MSFT","Nasdaq/ABD","Microsoft",420,0.0035],["NVDA","Nasdaq/ABD","Nvidia",140,0.0065],["TSLA","Nasdaq/ABD","Tesla",350,0.0075],["AMZN","Nasdaq/ABD","Amazon",210,0.0045],["GOOGL","Nasdaq/ABD","Alphabet",175,0.004],["META","Nasdaq/ABD","Meta",580,0.005],["AMD","Nasdaq/ABD","AMD",140,0.0065],["NFLX","Nasdaq/ABD","Netflix",800,0.0045],["AVGO","Nasdaq/ABD","Broadcom",170,0.006],["INTC","Nasdaq/ABD","Intel",22,0.006],["ORCL","Nasdaq/ABD","Oracle",170,0.005],["ADBE","Nasdaq/ABD","Adobe",500,0.005],["CRM","Nasdaq/ABD","Salesforce",330,0.005],["QCOM","Nasdaq/ABD","Qualcomm",160,0.005],["PLTR","Nasdaq/ABD","Palantir",70,0.009],["COIN","Nasdaq/ABD","Coinbase",250,0.009],["PYPL","Nasdaq/ABD","PayPal",80,0.005],["UBER","Nasdaq/ABD","Uber",75,0.0055],["SMCI","Nasdaq/ABD","Super Micro",40,0.012],["JPM","Nasdaq/ABD","JPMorgan",230,0.0035],["V","Nasdaq/ABD","Visa",300,0.003],["BA","Nasdaq/ABD","Boeing",170,0.005],["DIS","Nasdaq/ABD","Disney",100,0.0045],["WMT","Nasdaq/ABD","Walmart",90,0.003],["KO","Nasdaq/ABD","Coca-Cola",62,0.0025],["XOM","Nasdaq/ABD","Exxon Mobil",115,0.0035],["COST","Nasdaq/ABD","Costco",950,0.0035],["MCD","Nasdaq/ABD","McDonald's",295,0.003],["NKE","Nasdaq/ABD","Nike",80,0.005],["PFE","Nasdaq/ABD","Pfizer",26,0.004],["LLY","Nasdaq/ABD","Eli Lilly",800,0.005],["GS","Nasdaq/ABD","Goldman Sachs",520,0.004],["MSTR","Nasdaq/ABD","MicroStrategy",380,0.015],
+["THYAO","BIST","Türk Hava Yolları",300,0.0055],["ASELS","BIST","Aselsan",110,0.0055],["GARAN","BIST","Garanti BBVA",130,0.0055],["AKBNK","BIST","Akbank",65,0.005],["BIMAS","BIST","BİM",540,0.0045],["EREGL","BIST","Ereğli Demir Çelik",26,0.0055],["KCHOL","BIST","Koç Holding",180,0.005],["TUPRS","BIST","Tüpraş",160,0.005],["SISE","BIST","Şişecam",45,0.005],["PGSUS","BIST","Pegasus",250,0.006],["SASA","BIST","Sasa Polyester",4,0.007],["FROTO","BIST","Ford Otosan",1000,0.0045],["TCELL","BIST","Turkcell",90,0.005],["ISCTR","BIST","İş Bankası",14,0.005],["YKBNK","BIST","Yapı Kredi",30,0.0055],["HALKB","BIST","Halkbank",20,0.0065],["VAKBN","BIST","Vakıfbank",25,0.0055],["TOASO","BIST","Tofaş",250,0.005],["ARCLK","BIST","Arçelik",140,0.005],["PETKM","BIST","Petkim",20,0.0055],["KRDMD","BIST","Kardemir",28,0.0055],["EKGYO","BIST","Emlak Konut",18,0.005],["SAHOL","BIST","Sabancı Holding",100,0.005],["KOZAL","BIST","Koza Altın",18,0.006],["ENKAI","BIST","Enka İnşaat",65,0.0045],["TTKOM","BIST","Türk Telekom",55,0.005],["MGROS","BIST","Migros",480,0.005],["ASTOR","BIST","Astor Enerji",120,0.007],
+["SPX","Endeks","S&P 500",5900,0.002],["NDX","Endeks","Nasdaq 100",20500,0.0025],["DJI","Endeks","Dow Jones",43500,0.0018],["RUT","Endeks","Russell 2000",2300,0.0025],["DAX","Endeks","DAX 40",19500,0.0025],["FTSE","Endeks","FTSE 100",8200,0.002],["NIKKEI","Endeks","Nikkei 225",38500,0.0028],["HSI","Endeks","Hang Seng",20000,0.003],["XU100","Endeks","BIST 100",9800,0.004],["XU030","Endeks","BIST 30",10500,0.004]];
+const FEE={Emtia:.0003,Endeks:.0002,Kripto:.0006,Forex:.0001,"Nasdaq/ABD":.0003,BIST:.0004};
+const TABS=["Hepsi","Kripto","Emtia","Endeks","Forex","Nasdaq/ABD","BIST","Açık"];
+const MK={trend:{mu:.0018,sw:.03},mix:{mu:.001,sw:.08},flat:{mu:0,sw:.1}};
+const POS={beats:1,beat:.8,surge:1,surges:1.2,soars:1.2,jumps:.9,rally:.8,record:.8,upgrade:1,upgrades:1,raises:.7,profit:.6,growth:.6,approval:.9,partnership:.6,wins:.7,strong:.5,buyback:.7,dividend:.4,breakthrough:.9,demand:.3,contract:.4,rekor:.8,kâr:.6,onay:.8,büyüme:.6};
+const NEG={misses:1,miss:.8,plunge:1,plunges:1.2,tumbles:1.1,crash:1.2,downgrade:1,downgrades:1,lawsuit:.8,probe:.8,investigation:.8,fraud:1.3,bankruptcy:1.4,layoffs:.8,recall:.9,warning:.7,loss:.7,losses:.7,ban:.8,sanctions:.8,default:1.1,breach:.9,cuts:.6,weak:.5,fears:.6,selloff:.9,zarar:.7,soruşturma:.8,dava:.7,iflas:1.4,düştü:.7};
+const NOT=new Set(["not","no","fails","denies","without","değil"]);
+const TP=["{c} beats expectations, outlook raised","{c} surges on record demand","Analysts upgrade {c} after strong results","{c} wins major contract as partnership expands","{c} receives regulatory approval","{c} rekor kâr açıkladı"];
+const TN=["{c} misses expectations, cuts outlook","{c} plunges amid fraud investigation","Analysts downgrade {c} on weak demand","{c} faces lawsuit and recall","{c} hit by data breach, regulators open probe","{c} hakkında soruşturma ve dava"];
+const TU=["{c} to present at industry conference","{c} schedules annual meeting","{c} names new regional head"];
+let LIVE=false,LMSG="",TKC="",S,timer,sel="BTC-USD",tab="Hepsi",univ=new Set(["Kripto","Nasdaq/ABD","Emtia"]),PNOTE="";
+const inUniv=I=>univ.has(I.g);
+const PL={"Kripto":"Kripto","Nasdaq/ABD":"ABD Hisse + Nasdaq","Emtia":"Emtia","Forex":"Forex","BIST":"Borsa İstanbul","Endeks":"Endeks"};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ema=(p,v,n)=>p+(v-p)*2/(n+1);
+const $f=v=>(v<0?"-":"+")+"$"+Math.abs(v).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fp=p=>p>=1000?p.toLocaleString("en",{maximumFractionDigits:0}):p>=100?p.toFixed(2):p>=1?p.toFixed(4):p.toFixed(5);
+const hscore=t=>{const k=t.toLowerCase().match(/[\wçğıöşü]+/g)||[];let s=0;k.forEach((w,i)=>{let v=(POS[w]||0)-(NEG[w]||0);if(v&&k.slice(Math.max(0,i-2),i).some(x=>NOT.has(x)))v*=-.8;s+=v});return Math.tanh(s/1.5)};
+const nscore=I=>{let a=0,b=0;I.news.forEach(it=>{const age=Math.max(0,S.t-it.ts);if(age>48*3600)return;const w=Math.pow(.5,age/HL)*(it.m?.35:1);a+=w*it.s;b+=w});return Math.max(-1,Math.min(1,a/(b+.5)))};
+const on=()=>$("newson").checked, ns=I=>on()?nscore(I):0;
+const openN=()=>S.I.filter(i=>i.pos).length;
+const equity=()=>S.bal+S.I.reduce((a,i)=>a+(i.pos?i.pos.dir*(i.price-i.pos.entry)*i.pos.units:0),0);
+function init(){
+ S={bal:START,peak:START,dd:0,n:0,w:0,l:0,eq:[START],t:0,feed:[],I:U.map(u=>({sym:u[0],g:u[1],name:u[2],price:u[3],open0:u[3],vol:u[4],reg:0,e:Array(6).fill(u[3]),em21:u[3],atr:u[3]*u[4]*.5,prev:u[3],sig:0,bull:0,bT3:0,bE:0,wait:false,k:0,d1:mkTF(u[3]),h1:mkTF(u[3]),h2:mkTF(u[3]),px:[],t3:[],em:[],mk:[],news:[],shock:0,veto:0,limit:0,pos:null,t3v:u[3]}))};
+ for(let i=0;i<2400;i++)bar(true);
+ S.I.forEach(i=>{i.wait=i.bull>=(+$("conf").value||3);i.open0=i.price});
+ S.eq=[START];S.feed=[];S.I.forEach(i=>{i.mk=[];i.news=[]});if(LIVE)setTimeout(pollNews,0);
+ $("log").innerHTML='<div class="note" style="padding:8px 0">Başlat’a bas.</div>';render()}
+function simNews(I){if(LIVE||Math.random()>=.02)return false;const r=Math.random(),[sg,pool]=r<.35?[1,TP]:r<.7?[-1,TN]:[0,TU];
+ const it={title:pick(pool).replace("{c}",I.name),ts:S.t};it.s=hscore(it.title);I.news.push(it);if(I.news.length>30)I.news.shift();
+ I.shock=sg;S.feed.push({sym:I.sym,...it});if(S.feed.length>40)S.feed.shift();
+ if(Math.abs(it.s)>=.3)log("HABER",I.sym,it.s.toFixed(2),it.title,it.s>0?"up":"dn");return true}
+function takeShock(I){let sg=I.shock;I.shock=0;if(!sg)return 0;if(Math.random()<.3)sg=-sg;if(Math.random()<.5)I.reg=sg;return sg*(.004+Math.random()*.008)*I.vol/.006}
+const sig=(I,c,t3)=>c>t3&&t3>I.em21?1:c<t3&&t3<I.em21?-1:0;
+function mkTF(p){return{e:Array(6).fill(p),em:p,t3:p,bull:0,bT3:0,bE:0,long:false}}
+function tfUpdate(T,c,per,b,N,xe){
+ let x=c;for(let i=0;i<6;i++){T.e[i]=ema(T.e[i],x,per);x=T.e[i]}
+ const k=[-(b**3),3*b*b+3*b**3,-6*b*b-3*b-3*b**3,1+3*b+b**3+3*b*b];T.t3=k[0]*T.e[5]+k[1]*T.e[4]+k[2]*T.e[3]+k[3]*T.e[2];T.em=ema(T.em,c,21);
+ T.bull=(c>T.t3&&c>T.em)?T.bull+1:0;T.bT3=c<T.t3?T.bT3+1:0;T.bE=c<T.em?T.bE+1:0;
+ if(T.long){if(T.bE>=xe||T.bT3>=N)T.long=false}else if(T.bull>=N)T.long=true}
+function regime(I){if(!$("mtf").checked)return{ok:true,txt:"filtre kapalı"};
+ if(I.d1.long)return{ok:true,txt:"G al → 15dk"};
+ return{ok:I.h1.long&&I.h2.long,txt:"G sat · 1S "+(I.h1.long?"al":"sat")+" · 2S "+(I.h2.long?"al":"sat")}}
+const rgc=I=>I.d1.long?'<span class="up">G▲</span>':'<span class="dn">G▼</span> <span class="'+(I.h1.long?"up":"dn")+'">1S</span> <span class="'+(I.h2.long?"up":"dn")+'">2S</span>';
+const rgTag=I=>I.d1.long?'<span class="tag up">GÜNLÜK AL</span>':'<span class="tag dn">GÜNLÜK SAT</span><span class="tag '+(I.h1.long?"up":"dn")+'">1S</span><span class="tag '+(I.h2.long?"up":"dn")+'">2S</span>';
+function stepI(I,warm){
+ const m=MK[$("mkt").value],per=+$("per").value||8,b=+$("fac").value||.7,sh=takeShock(I);
+ if(Math.random()<m.sw)I.reg=pick([-1,0,1,1,-1]);
+ const pv=I.price;I.price=Math.max(pv*.2,pv*(1+I.reg*m.mu*I.vol/.006+(Math.random()-.5)*2*I.vol+sh));const c=I.price;
+ const hn=simNews(I);
+ I.atr=ema(I.atr,Math.abs(c-pv)*1.2,14);
+ let x=c;for(let i=0;i<6;i++){I.e[i]=ema(I.e[i],x,per);x=I.e[i]}
+ const k=[-(b**3),3*b*b+3*b**3,-6*b*b-3*b-3*b**3,1+3*b+b**3+3*b*b],t3=k[0]*I.e[5]+k[1]*I.e[4]+k[2]*I.e[3]+k[3]*I.e[2];
+ I.em21=ema(I.em21,c,21);I.t3v=t3;
+ const bl=c>t3&&c>I.em21;I.bull=bl?I.bull+1:0;I.bT3=c<t3?I.bT3+1:0;I.bE=c<I.em21?I.bE+1:0;if(!bl)I.wait=false;
+ I.k++;const Nn=+$("conf").value||3,xe0=+$("eexit").value;
+ if(I.k%4===0)tfUpdate(I.h1,c,per,b,Nn,xe0);if(I.k%8===0)tfUpdate(I.h2,c,per,b,Nn,xe0);if(I.k%96===0)tfUpdate(I.d1,c,per,b,Nn,xe0);
+ I.px.push(c);I.t3.push(t3);I.em.push(I.em21);
+ if(I.px.length>80){I.px.shift();I.t3.shift();I.em.shift();I.mk.forEach(q=>q.i--);I.mk=I.mk.filter(q=>q.i>=0)}
+ if(hn)I.mk.push({i:I.px.length-1,d:0});
+ if(warm){I.sig=sig(I,c,t3);return}
+ trade(I,c,t3)}
+function bar(warm){S.t+=STEP;const o=[...S.I].sort(()=>Math.random()-.5);o.forEach(I=>stepI(I,warm));
+ if(warm)return;const e=equity();S.eq.push(e);S.peak=Math.max(S.peak,e);S.dd=Math.max(S.dd,(S.peak-e)/S.peak);
+ if(S.eq.length>400)S.eq.shift();render();if(S.bal<START*.05){stop();log("DUR","","","","bakiye %95 eridi","dn")}}
+function close(I,px,why){const p=I.pos,sl=Math.random()*I.vol*.7,f=px*(1-p.dir*sl),fee=FEE[I.g];
+ const pnl=p.dir*(f-p.entry)*p.units-(p.entry+f)*p.units*fee;S.bal+=pnl;S.n++;pnl>0?S.w++:S.l++;
+ I.mk.push({i:I.px.length-1,d:-p.dir});log("SAT",I.sym,$f(pnl),why+" @ "+fp(f),pnl>0?"up":"dn");I.pos=null;I.wait=true;I.nwait=true}
+function trade(I,c,t3){
+ const N=+$("conf").value||3,n=ns(I),p=I.pos,xe=+$("eexit").value,rg=regime(I),thr=+$("nthr").value||.6,stp=+$("nstop").value||.5;
+ if(!p&&!I.bull){I.veto=0;I.limit=0}
+ if(n<thr)I.nwait=false;
+ if(p){
+  if(c<=p.stop)close(I,c,"stop");
+  else if(I.bE>=xe)close(I,c,"15dk fiyat EMA21 altına indi"+(xe>1?" ("+xe+" mum)":""));
+  else if(I.bT3>=N)close(I,c,N+" mum üst üste fiyat T3 altında");
+  else if(!rg.ok&&!p.news)close(I,c,"rejim SAT: "+rg.txt);
+ }
+ if(I.pos&&on()&&n<-stp)close(I,c,"haber stopu (skor "+n.toFixed(2)+")");
+ const tech=rg.ok&&I.bull>=N&&!I.wait,viaNews=on()&&$("newsent").checked&&n>=thr&&I.bull>=1&&!I.nwait,byNews=viaNews&&!tech;
+ if(!I.pos&&inUniv(I)&&(tech||viaNews)){
+  if(!byNews&&on()&&n<-.2){if(!I.veto){I.veto=1;log("HABER-VETO",I.sym,"","AL onaylı ama haber skoru "+n.toFixed(2),"dn")}return}
+  const cap=Math.ceil(+$("maxp").value/Math.max(1,univ.size));
+  if(openN()>=+$("maxp").value||S.I.filter(x=>x.pos&&x.g===I.g).length>=cap){if(!I.limit){I.limit=1;log("LİMİT",I.sym,"","pozisyon limiti dolu (toplam veya piyasa başına), AL bekliyor","")}return}
+  I.veto=0;I.limit=0;
+  const risk=+$("risk").value/100,sl=Math.random()*I.vol*.7,sd=Math.max(I.atr*2,c*I.vol*.4),boost=(on()&&n>=.4&&!byNews)?1.5:1;
+  const units=Math.min(S.bal*risk*boost/sd,S.bal*LEV/c),f=c*(1+sl);
+  I.pos={dir:1,entry:f,units,stop:f-sd,news:byNews};I.mk.push({i:I.px.length-1,d:1});
+  log("AL",I.sym,"$"+(units*f).toFixed(0),(byNews?"HABER GİRİŞİ: skor "+n.toFixed(2)+" · fiyat T3 ve EMA21 üstünde":N+" mum 15dk fiyat > T3 ve > EMA21 · "+rg.txt+" · haber "+n.toFixed(2)+(boost>1?" ONAY x1.5":""))+" @ "+fp(f)+" · stop "+fp(I.pos.stop),"up")}}
+function log(tag,sym,v,why,c){if((tag==="AL"||tag==="SAT")&&$("follow").checked){sel=sym;S.last={tag,sym}}
+ const d=document.createElement("div");d.className="row";
+ d.innerHTML=`<i class="mono">#${S.t/STEP}</i><span><span class="tag ${c||""}">${tag}</span><b>${esc(sym)}</b></span><b class="${c||""} mono">${esc(v)}</b><div class="r">${esc(why)}</div>`;
+ const L=$("log");if(!L.querySelector(".row"))L.innerHTML="";L.prepend(d);while(L.children.length>100)L.lastChild.remove()}
+const line=(a,mn,rg,h,col,w)=>`<polyline points="${a.map((v,i)=>(i/(a.length-1||1)*300).toFixed(1)+","+(h-4-((v-mn)/rg)*(h-8)).toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`;
+function render(){
+ const ev=equity(),pc=(ev/START-1)*100;
+ $("bal").textContent="$"+ev.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
+ $("pnl").textContent=(pc>=0?"+":"")+pc.toFixed(2)+"%";$("pnl").className="mono "+(pc>=0?"up":"dn");
+ $("cnt").textContent="açık: "+openN()+" / "+$("maxp").value;
+ $("wr").textContent=S.n?Math.round(S.w/S.n*100)+"%":"—";heat();ticker();bhs();
+ $("n").textContent=S.n;$("w").textContent=S.w;$("l").textContent=S.l;$("dd").textContent=(S.dd*100).toFixed(1)+"%";
+ const e=S.eq.slice(-200),a=Math.min(...e,START),z=Math.max(...e,START),g=(z-a)||1,y0=(76-((START-a)/g)*72).toFixed(1);
+ $("eq").innerHTML=`<line x1="0" x2="300" y1="${y0}" y2="${y0}" stroke="var(--line)" stroke-dasharray="3 3"/>`+line(e,a,g,80,pc>=0?"var(--up)":"var(--dn)",2);
+ const held=S.I.filter(i=>i.pos);
+ $("open").innerHTML=held.map(i=>{const p=i.pos,pl=p.dir*(i.price-p.entry)*p.units;return`<div class="pl"><span><b>${i.sym}</b> <span class="tag ${p.dir>0?"up":"dn"}">${p.dir>0?"LONG":"SHORT"}</span><span class="g">${fp(p.entry)} → ${fp(i.price)} · stop ${fp(p.stop)}</span></span><b class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</b></div>`}).join("")||'<div class="note">Henüz yok.</div>';
+ $("tabs").innerHTML=TABS.map(t=>`<button class="${t===tab?"on":""}" data-t="${t}">${t}${t==="Açık"?" ("+held.length+")":""}</button>`).join("");
+ const rows=S.I.filter(i=>tab==="Hepsi"||(tab==="Açık"?i.pos:i.g===tab));
+ $("tb").innerHTML=rows.map(i=>{const N=+$("conf").value||3,ch=(i.price/i.open0-1)*100,n=nscore(i),up=i.bull>=N,dn=i.price<i.em21,tx=up?"▲✓":i.bull>0?"△"+i.bull+"/"+N:dn?"▼":"•";
+  return`<tr class="r ${i.sym===sel?"sel":""} ${i.pos?"held":""} ${inUniv(i)?"":"off"}" data-s="${i.sym}"><td><b>${i.sym}</b><span class="g">${i.name} · ${i.g}</span></td><td class="mono">${fp(i.price)}</td><td class="mono ${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td class="${up?"up":dn?"dn":""}">${tx}</td><td>${rgc(i)}</td><td class="mono ${n>.15?"up":n<-.15?"dn":""}">${n>=0?"+":""}${n.toFixed(2)}</td><td>${i.pos?`<span class="tag ${i.pos.dir>0?"up":"dn"}">${i.pos.dir>0?"L":"S"}</span>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="7" class="note">Bu sekmede enstrüman yok.</td></tr>';
+ const I=S.I.find(i=>i.sym===sel),all=[...I.px,...I.t3,...I.em,...(I.pos?[I.pos.entry,I.pos.stop]:[])],mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1;
+ $("ct").innerHTML=I.sym+" · "+I.name+" · "+I.g+" "+rgTag(I)+" "+(I.pos?'<span class="tag up">POZİSYON AÇIK</span>':S.last&&S.last.sym===I.sym?'<span class="tag dn">SON İŞLEM: '+S.last.tag+'</span>':"");
+ const mk=I.mk.map(m=>{const x=m.i/(I.px.length-1||1)*300,y=146-((I.px[m.i]-mn)/rg)*142;return m.d===0?`<text x="${x}" y="10" font-size="9" text-anchor="middle" fill="var(--acc)">◆</text>`:`<text x="${x}" y="${y+(m.d>0?10:-4)}" font-size="9" text-anchor="middle" fill="${m.d>0?"var(--up)":"var(--dn)"}">${m.d>0?"▲":"▼"}</text>`}).join("");
+ const yy=v=>(146-((v-mn)/rg)*142).toFixed(1),hl=I.pos?`<line x1="0" x2="300" y1="${yy(I.pos.entry)}" y2="${yy(I.pos.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${yy(I.pos.stop)}" y2="${yy(I.pos.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`:"";
+ $("px").innerHTML=hl+line(I.px,mn,rg,150,"var(--ink)",1)+line(I.em,mn,rg,150,"var(--blue)",1.5)+line(I.t3,mn,rg,150,"var(--acc)",2)+mk;
+ $("minis").innerHTML=held.map(mini).join("")||'<div class="note" style="grid-column:1/3">Açık pozisyon yok. Onaylı alım açılınca grafiği burada belirir.</div>';
+ $("univ").textContent="Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri");
+ $("plat").innerHTML=Object.keys(PL).map(k=>`<button data-p="${k}" class="${univ.has(k)?"on":""}">${PL[k]}</button>`).join("");
+ $("pnote").textContent=PNOTE||"En fazla 3 piyasa aynı anda seçilebilir · piyasa başına en fazla "+Math.ceil(+$("maxp").value/Math.max(1,univ.size))+" pozisyon";
+ $("nstate").textContent=(on()?"· ajan açık":"· ajan kapalı")+" · "+(LIVE?"CANLI HABER":"simüle haber");$("lstat").textContent=LMSG;
+ $("nlist").innerHTML=S.feed.slice(-9).reverse().map(i=>`<li><b class="mono ${i.s>.15?"up":i.s<-.15?"dn":""}">${i.s>.15?"▲":i.s<-.15?"▼":"•"} ${i.s>=0?"+":""}${i.s.toFixed(2)}</b><span><b>${esc(i.sym)}</b> ${esc(i.title)}${i.src?` <span class="note">[${esc(i.src)}]</span>`:""}</span></li>`).join("")||'<li class="note">Henüz haber yok.</li>'}
+function mini(I){const px=I.px.slice(-60),t3=I.t3.slice(-60),em=I.em.slice(-60),p=I.pos,all=[...px,...t3,...em,p.entry,p.stop],
+ mn=Math.min(...all),rg=(Math.max(...all)-mn)||1,y=v=>(52-((v-mn)/rg)*48).toFixed(1),pl=p.dir*(I.price-p.entry)*p.units;
+ return`<div class="mc ${I.sym===sel?"on":""}" data-s="${I.sym}"><div class="mh"><b>${I.sym}</b><span class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</span></div><svg viewBox="0 0 300 56" preserveAspectRatio="none" style="height:56px"><line x1="0" x2="300" y1="${y(p.entry)}" y2="${y(p.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${y(p.stop)}" y2="${y(p.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>${line(px,mn,rg,56,"var(--ink)",1)}${line(em,mn,rg,56,"var(--blue)",1.2)}${line(t3,mn,rg,56,"var(--acc)",1.8)}</svg></div>`}
+function pat(I){if(I.pat)return I.pat;const k=new Set([I.name.toLowerCase()]),t=I.sym.replace(/-USD$/,"").toLowerCase();if(t.length>=3&&/^[a-z0-9]+$/.test(t))k.add(t);
+ return I.pat=new RegExp("(^|[^\\p{L}\\p{N}_])(?:"+[...k].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")([^\\p{L}\\p{N}_]|$)","u")}
+function ingestLive(d){
+ S.seen=S.seen||new Set();let nNew=0;
+ [...d.items].reverse().forEach(it=>{const key=it.source+"|"+it.title;if(S.seen.has(key))return;S.seen.add(key);nNew++;
+  const age=Math.max(0,d.now-it.ts),ts=S.t-age,rec={title:it.title,ts,s:it.s,src:it.source};
+  let targets=it.syms.map(x=>S.I.find(i=>i.sym===x)).filter(Boolean);const tl=it.title.toLowerCase();
+  S.I.forEach(i=>{if(!targets.includes(i)&&pat(i).test(tl))targets.push(i)});
+  const macro=!targets.length;if(macro)targets=S.I.filter(i=>it.groups.includes(i.g));
+  targets.forEach(I=>{I.news.push(macro?{...rec,m:true}:{...rec});if(I.news.length>60)I.news.shift()});
+  S.feed.push({sym:it.syms[0]||it.groups.join("/")||"GENEL",title:it.title,s:it.s,ts,src:it.source});if(S.feed.length>60)S.feed.shift();
+  if(age<900&&Math.abs(it.s)>=.5)log("HABER",it.syms[0]||it.groups[0]||"GENEL",it.s.toFixed(2),it.title+" ["+it.source+"]",it.s>0?"up":"dn")});
+ const ok=d.feeds.filter(f=>f.ok).length;LMSG="Kanal: "+ok+"/"+d.feeds.length+" çalışıyor · "+d.items.length+" haber · yeni: "+nNew+" · "+new Date().toLocaleTimeString("tr-TR")}
+let LASTF=0;
+async function pollNews(){
+ if(!$("live").checked){LIVE=false;LMSG="Canlı haber kapalı.";return}
+ const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+ const urls=local?["http://127.0.0.1:8765/news","news.json"]:["news.json"];
+ if(!local&&LIVE&&Date.now()-LASTF<240000)return;
+ let d=null,why="";
+ for(const u of urls){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
+   const r=await fetch(u+(u==="news.json"?"?t="+Date.now():""),{cache:"no-store",signal:c.signal});clearTimeout(to);
+   if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
+   if(j&&j.items&&j.items.length){d=j;break}why="haber dosyası boş"}catch(e){why=String(e.message||e)}}
+ if(d){LASTF=Date.now();const age=Math.max(0,Date.now()/1000-(d.updated||d.now));if(d.generated)d.now=Date.now()/1000;
+  if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
+  ingestLive(d);LIVE=true;LMSG+=" · veri "+Math.round(age/60)+" dk önce"}
+ else{LIVE=false;LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor. Kurulum: README'deki GitHub Actions adımı."}
+ render()}
+function stop(){clearInterval(timer);S.run=false;$("go").textContent="Başlat"}
+function start(){S.run=true;$("go").textContent="Duraklat";timer=setInterval(()=>bar(false),+$("spd").value)}
+$("go").onclick=()=>S.run?stop():start();
+$("reset").onclick=()=>{stop();init()};
+$("spd").onchange=()=>{if(S.run){stop();start()}};
+["per","fac","mkt","conf","eexit"].forEach(i=>$(i).onchange=()=>{if(!S.run)init()});
+$("newson").onchange=render;
+$("maxp").oninput=()=>{$("mv").textContent=$("maxp").value;render()};
+$("risk").oninput=()=>$("rv").textContent=$("risk").value;
+$("tb").onclick=e=>{const r=e.target.closest("tr[data-s]");if(r){sel=r.dataset.s;render()}};
+$("minis").onclick=e=>{const r=e.target.closest(".mc");if(r){sel=r.dataset.s;render()}};
+$("plat").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;PNOTE="";if(univ.has(p))univ.delete(p);else if(univ.size<3)univ.add(p);else PNOTE="En fazla 3 piyasa seçilebilir. Önce birini kapat.";render()};
+$("tabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;render()}};
+function heat(){const N=+$("conf").value||3;$("heat").innerHTML=S.I.map(i=>{const ch=(i.price/i.open0-1)*100,st=i.bull>=N?"u":i.price<i.em21?"d":"n";
+ return`<div class="hc ${st} ${i.pos?"h":""} ${inUniv(i)?"":"o"}" data-s="${i.sym}" title="${esc(i.name)} · ${esc(i.g)}"><b>${esc(i.sym.replace("-USD","").slice(0,6))}</b><i>${ch>=0?"+":""}${ch.toFixed(1)}%</i></div>`}).join("")}
+function ticker(){const ev=S.feed.slice(-8).map(f=>`<span class="${f.s>.15?"up":f.s<-.15?"dn":""}">◆ ${esc(f.sym)} ${f.s>=0?"+":""}${f.s.toFixed(2)} ${esc(f.title.slice(0,64))}</span>`),op=S.I.filter(i=>i.pos).map(i=>`<span class="up">▲ ${esc(i.sym)} AÇIK</span>`);
+ const h=[...op,...ev].join("<em>/</em>")||"<span>veri bekleniyor…</span>";if(h===TKC)return;TKC=h;$("tk").innerHTML=`<div class="tki"><span class="blk">${h}</span><span class="blk">${h}</span></div>`}
+function bhs(){let a=0;S.I.forEach(i=>a+=nscore(i));a/=S.I.length;const g=S.I.filter(i=>i.d1.long).length;
+ $("bhs").textContent=`${S.I.length} ENSTRÜMAN · G▲ ${g} · AÇIK ${openN()} · HABER ORT. ${a>=0?"+":""}${a.toFixed(2)} · ${LIVE?"CANLI HABER":"SİM HABER"}`}
+$("heat").onclick=e=>{const r=e.target.closest(".hc");if(r){sel=r.dataset.s;render()}};
+(function(){const c=$("stars"),x=c.getContext("2d"),red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let W,H,st=[],sh=null;
+ const cols=["255,255,255","180,215,255","255,214,170"];
+ function rs(){W=c.width=innerWidth;H=c.height=innerHeight;st=Array.from({length:Math.round(W*H/4200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.2,p:Math.random()*6.28,s:Math.random()*.03+.005,c:pick(cols)}))}
+ function f(t){x.clearRect(0,0,W,H);st.forEach(s=>{const a=.3+.7*Math.abs(Math.sin(s.p+t*s.s*.05));x.fillStyle="rgba("+s.c+","+a.toFixed(2)+")";x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()});
+  if(!sh&&Math.random()<.003)sh={x:Math.random()*W*.8,y:Math.random()*H*.4,l:0};
+  if(sh){const g=x.createLinearGradient(sh.x,sh.y,sh.x-90,sh.y-40);g.addColorStop(0,"rgba(190,230,255,.9)");g.addColorStop(1,"rgba(190,230,255,0)");x.strokeStyle=g;x.lineWidth=1.4;x.beginPath();x.moveTo(sh.x,sh.y);x.lineTo(sh.x-90,sh.y-40);x.stroke();sh.x+=14;sh.y+=6;if(++sh.l>45)sh=null}
+  if(!red)requestAnimationFrame(f)}
+ addEventListener("resize",rs);rs();requestAnimationFrame(f)})();
+const tick=()=>{$("clk").textContent=new Date().toISOString().slice(11,19)+" UTC"};tick();setInterval(tick,1000);
+init();
+pollNews();setInterval(pollNews,30000);
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+</script>
+</body>
+</html>
