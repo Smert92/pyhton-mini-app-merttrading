@@ -72,7 +72,9 @@ label{font-size:9.5px;color:var(--mute);display:block;letter-spacing:.05em;text-
 input[type=range],select,input[type=number]{width:100%;accent-color:var(--blue)}
 select,input[type=number]{padding:4px 6px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)}
 .sw{display:flex;align-items:center;gap:7px}.sw label{color:var(--ink);text-transform:none;font-size:11px;letter-spacing:0}
-.nl{list-style:none;margin:6px 0 0;padding:0;font-size:11px}.nl li{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:8px}.nl li:first-child{border:0}
+.nl{list-style:none;margin:6px 0 0;padding:0;font-size:11px;max-height:320px;overflow:auto}.nl li{padding:5px 0;border-top:1px solid var(--line);display:flex;gap:8px}.nl li:first-child{border:0}.nl a{color:var(--ink);text-decoration:none}.nl a:hover{color:var(--blue);text-decoration:underline}
+button.nref{flex:none;padding:2px 7px;font-size:8.5px;letter-spacing:.08em}
+#q{width:100%;margin-bottom:6px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)}
 .pl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12px}.pl:first-child{border:0}
 .g{font-size:9.5px;color:var(--mute);display:block}
 .tabs{display:flex;gap:5px;overflow-x:auto}.tabs.wrap{flex-wrap:wrap;margin-bottom:6px}.tabs button{flex:none;padding:5px 8px;font-size:9px}.tabs button.on{background:var(--blue);color:var(--on);box-shadow:0 0 12px rgba(70,217,255,.5)}
@@ -168,7 +170,7 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
   <div><label>Haber stop eşiği (≤ −)</label><input type="number" id="nstop" value="0.5" min="0.3" max="1" step="0.05"></div>
   <div class="sw" style="grid-column:1/3"><input type="checkbox" id="newson" checked><label for="newson">Haber ajanı açık (veto, onay, haber stopu)</label></div>
   <div class="sw" style="grid-column:1/3"><input type="checkbox" id="newsent" checked><label for="newsent">Habere göre giriş</label></div>
-  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="live" checked><label for="live">Canlı haber (news.json / news_server.py)</label></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="live" checked><label for="live">Anlık canlı haber (siteler + news.json)</label></div>
   <div class="sw" style="grid-column:1/3"><input type="checkbox" id="mtf" checked><label for="mtf">Çoklu zaman dilimi filtresi (G / 1S / 2S)</label></div>
   <div class="sw" style="grid-column:1/3"><input type="checkbox" id="follow" checked><label for="follow">Grafik işlemi otomatik takip etsin</label></div>
 </div>
@@ -181,7 +183,8 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
     <div class="leg"><span><i style="background:var(--ink)"></i>Fiyat</span><span><i style="background:var(--acc)"></i>T3</span><span><i style="background:var(--blue)"></i>EMA21</span><span class="up">▲ al</span><span class="dn">▼ sat</span><span>◆ haber</span></div></div>
   <div id="p-minis" class="pn"><div class="ph"><span>Açık pozisyon grafikleri</span></div><div class="mini" id="minis"></div></div>
   <div id="p-heat" class="pn"><div class="ph"><span>Piyasa ısı haritası</span><span class="note">yeşil: onaylı al · kırmızı: EMA21 altı · sarı çerçeve: pozisyon</span></div><div class="heat" id="heat"></div></div>
-  <div id="p-list" class="pn"><div class="ph"><span>Enstrüman listesi</span></div>
+  <div id="p-list" class="pn"><div class="ph"><span>Enstrüman listesi</span><span class="note" id="lcnt"></span></div>
+    <input type="search" id="q" placeholder="Sembol veya isim ara (ör. BTC, NVDA, Altın, THYAO, DAX)…" aria-label="Enstrüman ara">
     <div class="tabs wrap" id="tabs"></div><div class="note" id="univ" style="margin-bottom:6px"></div>
     <div class="scroll"><table><thead><tr><th>Sembol</th><th>Fiyat</th><th>Değ.</th><th>Trend 15dk</th><th>Rejim</th><th>Haber</th><th>Durum</th></tr></thead><tbody id="tb"></tbody></table></div>
     <p class="note" style="margin:6px 0 0">Satıra veya ısı haritasına dokun: grafik. ▲✓ onaylı · △2/3 onay bekliyor. Soluk satırlar işlem dışı.</p></div>
@@ -189,28 +192,28 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
 
  <div class="col">
   <div id="p-open" class="pn"><div class="ph"><span>Açık pozisyonlar</span></div><div id="open"><div class="note">Henüz yok.</div></div></div>
-  <div id="p-news" class="pn"><div class="ph"><span>Global haber akışı</span><span class="note" id="nstate"></span></div><div class="note" id="lstat"></div><ul class="nl" id="nlist"></ul></div>
+  <div id="p-news" class="pn"><div class="ph"><span>Global haber akışı</span><span style="display:flex;align-items:center;gap:6px"><span class="note" id="nstate"></span><button type="button" id="nrefresh" class="nref">Yenile</button></span></div><div class="note" id="lstat"></div><ul class="nl" id="nlist"></ul></div>
   <div id="p-log" class="pn"><div class="ph"><span>Canlı işlemler · karar izi</span></div><div class="log" id="log"><div class="note" style="padding:8px 0">Başlat’a bas.</div></div></div>
   <div id="p-rules" class="pn"><div class="ph"><span>Strateji</span></div><div class="note rules">Her zaman diliminde: fiyat &gt; T3 ve &gt; EMA21, 3 mum onayı = AL. Çıkış: 3 mum T3 altı veya EMA21 altı. Günlük (G) al konumunda 15 dk sinyali; G sat ise 1S ve 2S ikisi de al konumundaysa 15 dk ile alınır. Güçlü olumlu haber girişi, olumsuz haber stopu tetikler. Yalnız alış yönlü.</div></div>
  </div>
 </div>
-<p class="note foot">Tüm fiyatlar ve haberler rastgele üretilir; semboller ve başlangıç fiyatları yalnızca örnektir, gerçek piyasa verisi değildir. Haberin ardından fiyat çoğunlukla o yönde hareket eder (tasarım gereği). Canlı haber açıkken haberler gerçek kanallardan gelir (news.json, yaklaşık 2 saat gecikmeli) ama fiyatlar yine simülasyondur. Yatırım tavsiyesi değildir.</p>
+<p class="note foot">Tüm fiyatlar rastgele üretilir; semboller ve başlangıç fiyatları yalnızca örnektir, gerçek piyasa verisi değildir. Canlı haber açıkken haberler doğrudan global haber sitelerinden (CNBC, WSJ, Cointelegraph, Decrypt, OilPrice, Investing.com, Bloomberg HT, AA Ekonomi, BBC) anlık olarak çekilir ve 15 dakikada bir güncellenen 36 kaynaklı news.json ile birleştirilir. Yatırım tavsiyesi değildir.</p>
 
 <script>
 
 const $=id=>document.getElementById(id);
 const START=10000,STEP=900,HL=6*3600,LEV=5;
-const U=[["BTC-USD","Kripto","Bitcoin",90000,0.006],["ETH-USD","Kripto","Ethereum",3000,0.007],["SOL-USD","Kripto","Solana",140,0.009],["XRP-USD","Kripto","XRP",2.2,0.008],["BNB-USD","Kripto","BNB",600,0.006],["DOGE-USD","Kripto","Dogecoin",0.15,0.01],["ADA-USD","Kripto","Cardano",0.75,0.009],["AVAX-USD","Kripto","Avalanche",35,0.009],["LINK-USD","Kripto","Chainlink",15,0.009],["DOT-USD","Kripto","Polkadot",6,0.009],["LTC-USD","Kripto","Litecoin",90,0.008],["TRX-USD","Kripto","Tron",0.2,0.008],["TON-USD","Kripto","Toncoin",5.5,0.009],["SHIB-USD","Kripto","Shiba Inu",2e-05,0.012],["NEAR-USD","Kripto","NEAR Protocol",5,0.01],["SUI-USD","Kripto","Sui",3.5,0.011],["UNI-USD","Kripto","Uniswap",12,0.01],
-["EURUSD","Forex","EUR/USD",1.06,0.0012],["GBPUSD","Forex","GBP/USD",1.27,0.0014],["USDJPY","Forex","USD/JPY",150,0.0014],["USDTRY","Forex","USD/TRY",34,0.0016],["AUDUSD","Forex","AUD/USD",0.65,0.0013],["USDCHF","Forex","USD/CHF",0.88,0.0012],["USDCAD","Forex","USD/CAD",1.4,0.0012],["NZDUSD","Forex","NZD/USD",0.59,0.0014],["EURGBP","Forex","EUR/GBP",0.83,0.001],["EURJPY","Forex","EUR/JPY",159,0.0015],["GBPJPY","Forex","GBP/JPY",190,0.0017],["USDCNH","Forex","USD/CNH",7.2,0.0008],
-["XAUUSD","Emtia","Altın",2650,0.0025],["XAGUSD","Emtia","Gümüş",31,0.004],["XPTUSD","Emtia","Platin",950,0.004],["XPDUSD","Emtia","Paladyum",980,0.005],["WTI","Emtia","WTI Ham Petrol",70,0.005],["BRENT","Emtia","Brent Petrol",74,0.005],["NATGAS","Emtia","Doğalgaz",3,0.008],["COPPER","Emtia","Bakır",4.5,0.004],["WHEAT","Emtia","Buğday",5.5,0.006],["CORN","Emtia","Mısır",4.4,0.005],["SOYBEAN","Emtia","Soya",10,0.005],["COFFEE","Emtia","Kahve",3.2,0.008],["SUGAR","Emtia","Şeker",0.2,0.006],["COTTON","Emtia","Pamuk",0.7,0.005],["COCOA","Emtia","Kakao",9000,0.012],["GASOLINE","Emtia","Benzin",2.1,0.006],
-["AAPL","Nasdaq/ABD","Apple",230,0.004],["MSFT","Nasdaq/ABD","Microsoft",420,0.0035],["NVDA","Nasdaq/ABD","Nvidia",140,0.0065],["TSLA","Nasdaq/ABD","Tesla",350,0.0075],["AMZN","Nasdaq/ABD","Amazon",210,0.0045],["GOOGL","Nasdaq/ABD","Alphabet",175,0.004],["META","Nasdaq/ABD","Meta",580,0.005],["AMD","Nasdaq/ABD","AMD",140,0.0065],["NFLX","Nasdaq/ABD","Netflix",800,0.0045],["AVGO","Nasdaq/ABD","Broadcom",170,0.006],["INTC","Nasdaq/ABD","Intel",22,0.006],["ORCL","Nasdaq/ABD","Oracle",170,0.005],["ADBE","Nasdaq/ABD","Adobe",500,0.005],["CRM","Nasdaq/ABD","Salesforce",330,0.005],["QCOM","Nasdaq/ABD","Qualcomm",160,0.005],["PLTR","Nasdaq/ABD","Palantir",70,0.009],["COIN","Nasdaq/ABD","Coinbase",250,0.009],["PYPL","Nasdaq/ABD","PayPal",80,0.005],["UBER","Nasdaq/ABD","Uber",75,0.0055],["SMCI","Nasdaq/ABD","Super Micro",40,0.012],["JPM","Nasdaq/ABD","JPMorgan",230,0.0035],["V","Nasdaq/ABD","Visa",300,0.003],["BA","Nasdaq/ABD","Boeing",170,0.005],["DIS","Nasdaq/ABD","Disney",100,0.0045],["WMT","Nasdaq/ABD","Walmart",90,0.003],["KO","Nasdaq/ABD","Coca-Cola",62,0.0025],["XOM","Nasdaq/ABD","Exxon Mobil",115,0.0035],["COST","Nasdaq/ABD","Costco",950,0.0035],["MCD","Nasdaq/ABD","McDonald's",295,0.003],["NKE","Nasdaq/ABD","Nike",80,0.005],["PFE","Nasdaq/ABD","Pfizer",26,0.004],["LLY","Nasdaq/ABD","Eli Lilly",800,0.005],["GS","Nasdaq/ABD","Goldman Sachs",520,0.004],["MSTR","Nasdaq/ABD","MicroStrategy",380,0.015],
-["THYAO","BIST","Türk Hava Yolları",300,0.0055],["ASELS","BIST","Aselsan",110,0.0055],["GARAN","BIST","Garanti BBVA",130,0.0055],["AKBNK","BIST","Akbank",65,0.005],["BIMAS","BIST","BİM",540,0.0045],["EREGL","BIST","Ereğli Demir Çelik",26,0.0055],["KCHOL","BIST","Koç Holding",180,0.005],["TUPRS","BIST","Tüpraş",160,0.005],["SISE","BIST","Şişecam",45,0.005],["PGSUS","BIST","Pegasus",250,0.006],["SASA","BIST","Sasa Polyester",4,0.007],["FROTO","BIST","Ford Otosan",1000,0.0045],["TCELL","BIST","Turkcell",90,0.005],["ISCTR","BIST","İş Bankası",14,0.005],["YKBNK","BIST","Yapı Kredi",30,0.0055],["HALKB","BIST","Halkbank",20,0.0065],["VAKBN","BIST","Vakıfbank",25,0.0055],["TOASO","BIST","Tofaş",250,0.005],["ARCLK","BIST","Arçelik",140,0.005],["PETKM","BIST","Petkim",20,0.0055],["KRDMD","BIST","Kardemir",28,0.0055],["EKGYO","BIST","Emlak Konut",18,0.005],["SAHOL","BIST","Sabancı Holding",100,0.005],["KOZAL","BIST","Koza Altın",18,0.006],["ENKAI","BIST","Enka İnşaat",65,0.0045],["TTKOM","BIST","Türk Telekom",55,0.005],["MGROS","BIST","Migros",480,0.005],["ASTOR","BIST","Astor Enerji",120,0.007],
-["SPX","Endeks","S&P 500",5900,0.002],["NDX","Endeks","Nasdaq 100",20500,0.0025],["DJI","Endeks","Dow Jones",43500,0.0018],["RUT","Endeks","Russell 2000",2300,0.0025],["DAX","Endeks","DAX 40",19500,0.0025],["FTSE","Endeks","FTSE 100",8200,0.002],["NIKKEI","Endeks","Nikkei 225",38500,0.0028],["HSI","Endeks","Hang Seng",20000,0.003],["XU100","Endeks","BIST 100",9800,0.004],["XU030","Endeks","BIST 30",10500,0.004]];
+const U=[["BTC-USD","Kripto","Bitcoin",90000,0.006],["ETH-USD","Kripto","Ethereum",3000,0.007],["SOL-USD","Kripto","Solana",140,0.009],["XRP-USD","Kripto","XRP",2.2,0.008],["BNB-USD","Kripto","BNB",600,0.006],["DOGE-USD","Kripto","Dogecoin",0.15,0.01],["ADA-USD","Kripto","Cardano",0.75,0.009],["AVAX-USD","Kripto","Avalanche",35,0.009],["LINK-USD","Kripto","Chainlink",15,0.009],["DOT-USD","Kripto","Polkadot",6,0.009],["LTC-USD","Kripto","Litecoin",90,0.008],["TRX-USD","Kripto","Tron",0.2,0.008],["TON-USD","Kripto","Toncoin",5.5,0.009],["SHIB-USD","Kripto","Shiba Inu",2e-05,0.012],["NEAR-USD","Kripto","NEAR Protocol",5,0.01],["SUI-USD","Kripto","Sui",3.5,0.011],["UNI-USD","Kripto","Uniswap",12,0.01],["BCH-USD","Kripto","Bitcoin Cash",440,0.008],["ETC-USD","Kripto","Ethereum Classic",25,0.009],["XLM-USD","Kripto","Stellar",0.35,0.01],["HBAR-USD","Kripto","Hedera",0.22,0.01],["ALGO-USD","Kripto","Algorand",0.28,0.01],["VET-USD","Kripto","VeChain",0.04,0.01],["ATOM-USD","Kripto","Cosmos",6.5,0.009],["ICP-USD","Kripto","Internet Computer",10,0.01],["FIL-USD","Kripto","Filecoin",5,0.01],["ARB-USD","Kripto","Arbitrum",0.75,0.011],["OP-USD","Kripto","Optimism",1.8,0.011],["POL-USD","Kripto","Polygon",0.45,0.01],["APT-USD","Kripto","Aptos",9,0.011],["SEI-USD","Kripto","Sei",0.45,0.012],["INJ-USD","Kripto","Injective",22,0.011],["AAVE-USD","Kripto","Aave",260,0.01],["MKR-USD","Kripto","Maker",1500,0.009],["LDO-USD","Kripto","Lido DAO",1.6,0.011],["CRV-USD","Kripto","Curve DAO",0.85,0.012],["RUNE-USD","Kripto","THORChain",4.5,0.011],["FET-USD","Kripto","Fetch.ai",1.3,0.012],["RENDER-USD","Kripto","Render",7,0.011],["TAO-USD","Kripto","Bittensor",480,0.012],["STX-USD","Kripto","Stacks",1.6,0.011],["PEPE-USD","Kripto","Pepe",1.5e-05,0.014],
+["EURUSD","Forex","EUR/USD",1.06,0.0012],["GBPUSD","Forex","GBP/USD",1.27,0.0014],["USDJPY","Forex","USD/JPY",150,0.0014],["USDTRY","Forex","USD/TRY",34,0.0016],["AUDUSD","Forex","AUD/USD",0.65,0.0013],["USDCHF","Forex","USD/CHF",0.88,0.0012],["USDCAD","Forex","USD/CAD",1.4,0.0012],["NZDUSD","Forex","NZD/USD",0.59,0.0014],["EURGBP","Forex","EUR/GBP",0.83,0.001],["EURJPY","Forex","EUR/JPY",159,0.0015],["GBPJPY","Forex","GBP/JPY",190,0.0017],["USDCNH","Forex","USD/CNH",7.2,0.0008],["EURTRY","Forex","EUR/TRY",36,0.0018],["GBPTRY","Forex","GBP/TRY",43,0.0019],["EURCHF","Forex","EUR/CHF",0.94,0.001],["EURCAD","Forex","EUR/CAD",1.48,0.0013],["EURAUD","Forex","EUR/AUD",1.63,0.0014],["GBPAUD","Forex","GBP/AUD",1.95,0.0015],["GBPCAD","Forex","GBP/CAD",1.78,0.0014],["GBPCHF","Forex","GBP/CHF",1.12,0.0013],["AUDJPY","Forex","AUD/JPY",97,0.0016],["AUDNZD","Forex","AUD/NZD",1.1,0.001],["AUDCAD","Forex","AUD/CAD",0.91,0.0012],["CADJPY","Forex","CAD/JPY",107,0.0015],["CHFJPY","Forex","CHF/JPY",170,0.0015],["NZDJPY","Forex","NZD/JPY",88,0.0016],["USDMXN","Forex","USD/MXN",20,0.0022],["USDBRL","Forex","USD/BRL",6.0,0.0024],["USDZAR","Forex","USD/ZAR",18,0.0025],["USDINR","Forex","USD/INR",85,0.0009],
+["XAUUSD","Emtia","Altın",2650,0.0025],["XAGUSD","Emtia","Gümüş",31,0.004],["XPTUSD","Emtia","Platin",950,0.004],["XPDUSD","Emtia","Paladyum",980,0.005],["WTI","Emtia","WTI Ham Petrol",70,0.005],["BRENT","Emtia","Brent Petrol",74,0.005],["NATGAS","Emtia","Doğalgaz",3,0.008],["COPPER","Emtia","Bakır",4.5,0.004],["WHEAT","Emtia","Buğday",5.5,0.006],["CORN","Emtia","Mısır",4.4,0.005],["SOYBEAN","Emtia","Soya",10,0.005],["COFFEE","Emtia","Kahve",3.2,0.008],["SUGAR","Emtia","Şeker",0.2,0.006],["COTTON","Emtia","Pamuk",0.7,0.005],["COCOA","Emtia","Kakao",9000,0.012],["GASOLINE","Emtia","Benzin",2.1,0.006],["ALUMINUM","Emtia","Alüminyum",2600,0.0045],["ZINC","Emtia","Çinko",3000,0.005],["NICKEL","Emtia","Nikel",16000,0.0065],["IRON","Emtia","Demir Cevheri",105,0.0055],["LITHIUM","Emtia","Lityum",11000,0.009],["URANIUM","Emtia","Uranyum",75,0.0065],["HEATOIL","Emtia","Kalorifer Yakıtı",2.25,0.0055],["OATS","Emtia","Yulaf",3.6,0.006],["RICE","Emtia","Pirinç",15,0.0045],["LUMBER","Emtia","Kereste",550,0.007],["ORANGE","Emtia","Portakal Suyu",4.8,0.009],["CATTLE","Emtia","Canlı Sığır",1.9,0.0035],["HOGS","Emtia","Yağsız Domuz",0.85,0.005],["RUBBER","Emtia","Kauçuk",200,0.005],
+["AAPL","Nasdaq/ABD","Apple",230,0.004],["MSFT","Nasdaq/ABD","Microsoft",420,0.0035],["NVDA","Nasdaq/ABD","Nvidia",140,0.0065],["TSLA","Nasdaq/ABD","Tesla",350,0.0075],["AMZN","Nasdaq/ABD","Amazon",210,0.0045],["GOOGL","Nasdaq/ABD","Alphabet",175,0.004],["META","Nasdaq/ABD","Meta",580,0.005],["AMD","Nasdaq/ABD","AMD",140,0.0065],["NFLX","Nasdaq/ABD","Netflix",800,0.0045],["AVGO","Nasdaq/ABD","Broadcom",170,0.006],["INTC","Nasdaq/ABD","Intel",22,0.006],["ORCL","Nasdaq/ABD","Oracle",170,0.005],["ADBE","Nasdaq/ABD","Adobe",500,0.005],["CRM","Nasdaq/ABD","Salesforce",330,0.005],["QCOM","Nasdaq/ABD","Qualcomm",160,0.005],["PLTR","Nasdaq/ABD","Palantir",70,0.009],["COIN","Nasdaq/ABD","Coinbase",250,0.009],["PYPL","Nasdaq/ABD","PayPal",80,0.005],["UBER","Nasdaq/ABD","Uber",75,0.0055],["SMCI","Nasdaq/ABD","Super Micro",40,0.012],["JPM","Nasdaq/ABD","JPMorgan",230,0.0035],["V","Nasdaq/ABD","Visa",300,0.003],["BA","Nasdaq/ABD","Boeing",170,0.005],["DIS","Nasdaq/ABD","Disney",100,0.0045],["WMT","Nasdaq/ABD","Walmart",90,0.003],["KO","Nasdaq/ABD","Coca-Cola",62,0.0025],["XOM","Nasdaq/ABD","Exxon Mobil",115,0.0035],["COST","Nasdaq/ABD","Costco",950,0.0035],["MCD","Nasdaq/ABD","McDonald's",295,0.003],["NKE","Nasdaq/ABD","Nike",80,0.005],["PFE","Nasdaq/ABD","Pfizer",26,0.004],["LLY","Nasdaq/ABD","Eli Lilly",800,0.005],["GS","Nasdaq/ABD","Goldman Sachs",520,0.004],["MSTR","Nasdaq/ABD","MicroStrategy",380,0.015],["AMAT","Nasdaq/ABD","Applied Materials",180,0.006],["LRCX","Nasdaq/ABD","Lam Research",80,0.0065],["MU","Nasdaq/ABD","Micron",105,0.0075],["ARM","Nasdaq/ABD","Arm Holdings",145,0.0085],["TSM","Nasdaq/ABD","TSMC",200,0.0055],["ASML","Nasdaq/ABD","ASML",720,0.0055],["MRVL","Nasdaq/ABD","Marvell",110,0.0075],["PANW","Nasdaq/ABD","Palo Alto Networks",190,0.0055],["CRWD","Nasdaq/ABD","CrowdStrike",360,0.007],["SNOW","Nasdaq/ABD","Snowflake",165,0.008],["DDOG","Nasdaq/ABD","Datadog",145,0.007],["NOW","Nasdaq/ABD","ServiceNow",1050,0.005],["INTU","Nasdaq/ABD","Intuit",650,0.0045],["BKNG","Nasdaq/ABD","Booking Holdings",5000,0.004],["SHOP","Nasdaq/ABD","Shopify",110,0.008],["ABNB","Nasdaq/ABD","Airbnb",135,0.006],["MELI","Nasdaq/ABD","MercadoLibre",1900,0.006],["SBUX","Nasdaq/ABD","Starbucks",95,0.004],["PEP","Nasdaq/ABD","PepsiCo",155,0.0028],["PG","Nasdaq/ABD","Procter & Gamble",170,0.0025],["JNJ","Nasdaq/ABD","Johnson & Johnson",150,0.0028],["UNH","Nasdaq/ABD","UnitedHealth",520,0.0038],["MRK","Nasdaq/ABD","Merck",100,0.0038],["ABBV","Nasdaq/ABD","AbbVie",180,0.0035],["BAC","Nasdaq/ABD","Bank of America",45,0.004],["WFC","Nasdaq/ABD","Wells Fargo",72,0.0042],["MS","Nasdaq/ABD","Morgan Stanley",130,0.004],["BLK","Nasdaq/ABD","BlackRock",1020,0.0038],["MA","Nasdaq/ABD","Mastercard",530,0.0032],["AXP","Nasdaq/ABD","American Express",300,0.004],["CVX","Nasdaq/ABD","Chevron",150,0.0038],["CAT","Nasdaq/ABD","Caterpillar",380,0.0042],["DE","Nasdaq/ABD","John Deere",440,0.0042],["HON","Nasdaq/ABD","Honeywell",225,0.0035],["LMT","Nasdaq/ABD","Lockheed Martin",490,0.0038],["RTX","Nasdaq/ABD","RTX",120,0.0038],["GE","Nasdaq/ABD","GE Aerospace",175,0.0045],["GM","Nasdaq/ABD","General Motors",52,0.0048],["HOOD","Nasdaq/ABD","Robinhood",42,0.011],["SPOT","Nasdaq/ABD","Spotify",480,0.0065],
+["THYAO","BIST","Türk Hava Yolları",300,0.0055],["ASELS","BIST","Aselsan",110,0.0055],["GARAN","BIST","Garanti BBVA",130,0.0055],["AKBNK","BIST","Akbank",65,0.005],["BIMAS","BIST","BİM",540,0.0045],["EREGL","BIST","Ereğli Demir Çelik",26,0.0055],["KCHOL","BIST","Koç Holding",180,0.005],["TUPRS","BIST","Tüpraş",160,0.005],["SISE","BIST","Şişecam",45,0.005],["PGSUS","BIST","Pegasus",250,0.006],["SASA","BIST","Sasa Polyester",4,0.007],["FROTO","BIST","Ford Otosan",1000,0.0045],["TCELL","BIST","Turkcell",90,0.005],["ISCTR","BIST","İş Bankası",14,0.005],["YKBNK","BIST","Yapı Kredi",30,0.0055],["HALKB","BIST","Halkbank",20,0.0065],["VAKBN","BIST","Vakıfbank",25,0.0055],["TOASO","BIST","Tofaş",250,0.005],["ARCLK","BIST","Arçelik",140,0.005],["PETKM","BIST","Petkim",20,0.0055],["KRDMD","BIST","Kardemir",28,0.0055],["EKGYO","BIST","Emlak Konut",18,0.005],["SAHOL","BIST","Sabancı Holding",100,0.005],["KOZAL","BIST","Koza Altın",18,0.006],["ENKAI","BIST","Enka İnşaat",65,0.0045],["TTKOM","BIST","Türk Telekom",55,0.005],["MGROS","BIST","Migros",480,0.005],["ASTOR","BIST","Astor Enerji",120,0.007],["AEFES","BIST","Anadolu Efes",220,0.005],["ALARK","BIST","Alarko Holding",95,0.0055],["AYGAZ","BIST","Aygaz",165,0.005],["BRSAN","BIST","Borusan Boru",450,0.007],["CCOLA","BIST","Coca-Cola İçecek",60,0.0048],["CIMSA","BIST","Çimsa",45,0.0055],["DOAS","BIST","Doğuş Otomotiv",210,0.0055],["DOHOL","BIST","Doğan Holding",16,0.0055],["ECILC","BIST","Eczacıbaşı İlaç",50,0.0055],["GUBRF","BIST","Gübretaş",240,0.0075],["HEKTS","BIST","Hektaş",4.5,0.007],["KONTR","BIST","Kontrolmatik",42,0.008],["KOZAA","BIST","Koza Anadolu",75,0.0065],["MAVI","BIST","Mavi Giyim",90,0.0055],["ODAS","BIST","Odaş Elektrik",7,0.007],["OTKAR","BIST","Otokar",460,0.006],["OYAKC","BIST","Oyak Çimento",26,0.0055],["SOKM","BIST","Şok Marketler",42,0.0055],["TAVHL","BIST","TAV Havalimanları",260,0.0052],["VESTL","BIST","Vestel",70,0.006],
+["SPX","Endeks","S&P 500",5900,0.002],["NDX","Endeks","Nasdaq 100",20500,0.0025],["DJI","Endeks","Dow Jones",43500,0.0018],["RUT","Endeks","Russell 2000",2300,0.0025],["DAX","Endeks","DAX 40",19500,0.0025],["FTSE","Endeks","FTSE 100",8200,0.002],["NIKKEI","Endeks","Nikkei 225",38500,0.0028],["HSI","Endeks","Hang Seng",20000,0.003],["XU100","Endeks","BIST 100",9800,0.004],["XU030","Endeks","BIST 30",10500,0.004],["VIX","Endeks","VIX Korku Endeksi",16,0.012],["DXY","Endeks","Dolar Endeksi (DXY)",107,0.0015],["STOXX50","Endeks","Euro Stoxx 50",4950,0.0022],["CAC40","Endeks","CAC 40",7350,0.0023],["IBEX35","Endeks","IBEX 35",11700,0.0024],["FTSEMIB","Endeks","FTSE MIB",34500,0.0025],["SMI","Endeks","Swiss Market (SMI)",11600,0.0019],["AEX","Endeks","AEX Hollanda",890,0.0022],["ASX200","Endeks","ASX 200 Avustralya",8300,0.0021],["KOSPI","Endeks","KOSPI Güney Kore",2450,0.003],["TAIEX","Endeks","TAIEX Tayvan",23000,0.0032],["SENSEX","Endeks","BSE Sensex",79000,0.0028],["NIFTY50","Endeks","Nifty 50 Hindistan",24000,0.0028],["BOVESPA","Endeks","Bovespa Brezilya",122000,0.0035],["TSX","Endeks","S&P/TSX Kanada",25000,0.002],["SHANGHAI","Endeks","Shanghai Composite",3350,0.0032]];
 const FEE={Emtia:.0003,Endeks:.0002,Kripto:.0006,Forex:.0001,"Nasdaq/ABD":.0003,BIST:.0004};
 const TABS=["Hepsi","Kripto","Emtia","Endeks","Forex","Nasdaq/ABD","BIST","Açık"];
 const MK={trend:{mu:.0018,sw:.03},mix:{mu:.001,sw:.08},flat:{mu:0,sw:.1}};
-const POS={beats:1,beat:.8,surge:1,surges:1.2,soars:1.2,jumps:.9,rally:.8,record:.8,upgrade:1,upgrades:1,raises:.7,profit:.6,growth:.6,approval:.9,partnership:.6,wins:.7,strong:.5,buyback:.7,dividend:.4,breakthrough:.9,demand:.3,contract:.4,rekor:.8,kâr:.6,onay:.8,büyüme:.6,rallies:.9,approved:.9,gains:.6,rises:.5};
-const NEG={misses:1,miss:.8,plunge:1,plunges:1.2,tumbles:1.1,crash:1.2,downgrade:1,downgrades:1,lawsuit:.8,probe:.8,investigation:.8,fraud:1.3,bankruptcy:1.4,layoffs:.8,recall:.9,warning:.7,loss:.7,losses:.7,ban:.8,sanctions:.8,default:1.1,breach:.9,cuts:.6,weak:.5,fears:.6,selloff:.9,zarar:.7,soruşturma:.8,dava:.7,iflas:1.4,düştü:.7,recession:.8,tariffs:.6};
+const POS={beats:1,beat:.8,surge:1,surges:1.2,soars:1.2,jumps:.9,rally:.8,record:.8,upgrade:1,upgrades:1,raises:.7,profit:.6,growth:.6,approval:.9,partnership:.6,wins:.7,strong:.5,buyback:.7,dividend:.4,breakthrough:.9,demand:.3,contract:.4,rekor:.8,kâr:.6,onay:.8,büyüme:.6,rallies:.9,approved:.9,gains:.6,rises:.5,bullish:.7,outperform:.7};
+const NEG={misses:1,miss:.8,plunge:1,plunges:1.2,tumbles:1.1,crash:1.2,downgrade:1,downgrades:1,lawsuit:.8,probe:.8,investigation:.8,fraud:1.3,bankruptcy:1.4,layoffs:.8,recall:.9,warning:.7,loss:.7,losses:.7,ban:.8,sanctions:.8,default:1.1,breach:.9,cuts:.6,weak:.5,fears:.6,selloff:.9,zarar:.7,soruşturma:.8,dava:.7,iflas:1.4,düştü:.7,recession:.8,tariffs:.6,bearish:.7,underperform:.7};
 const NOT=new Set(["not","no","fails","denies","without","değil"]);
 const TP=["{c} beats expectations, outlook raised","{c} surges on record demand","Analysts upgrade {c} after strong results","{c} wins major contract as partnership expands","{c} receives regulatory approval","{c} rekor kâr açıkladı"];
 const TN=["{c} misses expectations, cuts outlook","{c} plunges amid fraud investigation","Analysts downgrade {c} on weak demand","{c} faces lawsuit and recall","{c} hit by data breach, regulators open probe","{c} hakkında soruşturma ve dava"];
@@ -312,9 +315,11 @@ function render(){
  const held=S.I.filter(i=>i.pos);
  $("open").innerHTML=held.map(i=>{const p=i.pos,pl=p.dir*(i.price-p.entry)*p.units;return`<div class="pl"><span><b>${i.sym}</b> <span class="tag ${p.dir>0?"up":"dn"}">${p.dir>0?"LONG":"SHORT"}</span><span class="g">${fp(p.entry)} → ${fp(i.price)} · stop ${fp(p.stop)}</span></span><b class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</b></div>`}).join("")||'<div class="note">Henüz yok.</div>';
  $("tabs").innerHTML=TABS.map(t=>`<button class="${t===tab?"on":""}" data-t="${t}">${t}${t==="Açık"?" ("+held.length+")":""}</button>`).join("");
- const rows=S.I.filter(i=>tab==="Hepsi"||(tab==="Açık"?i.pos:i.g===tab));
+ const q=($("q")?$("q").value:"").trim().toLowerCase();
+ const rows=S.I.filter(i=>(tab==="Hepsi"||(tab==="Açık"?i.pos:i.g===tab))&&(!q||i.sym.toLowerCase().includes(q)||i.name.toLowerCase().includes(q)||i.g.toLowerCase().includes(q)));
+ if($("lcnt"))$("lcnt").textContent=rows.length+" / "+S.I.length;
  $("tb").innerHTML=rows.map(i=>{const N=+$("conf").value||3,ch=(i.price/i.open0-1)*100,n=nscore(i),up=i.bull>=N,dn=i.price<i.em21,tx=up?"▲✓":i.bull>0?"△"+i.bull+"/"+N:dn?"▼":"•";
-  return`<tr class="r ${i.sym===sel?"sel":""} ${i.pos?"held":""} ${inUniv(i)?"":"off"}" data-s="${i.sym}"><td><b>${i.sym}</b><span class="g">${i.name} · ${i.g}</span></td><td class="mono">${fp(i.price)}</td><td class="mono ${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td class="${up?"up":dn?"dn":""}">${tx}</td><td>${rgc(i)}</td><td class="mono ${n>.15?"up":n<-.15?"dn":""}">${n>=0?"+":""}${n.toFixed(2)}</td><td>${i.pos?`<span class="tag ${i.pos.dir>0?"up":"dn"}">${i.pos.dir>0?"L":"S"}</span>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="7" class="note">Bu sekmede enstrüman yok.</td></tr>';
+  return`<tr class="r ${i.sym===sel?"sel":""} ${i.pos?"held":""} ${inUniv(i)?"":"off"}" data-s="${i.sym}"><td><b>${i.sym}</b><span class="g">${i.name} · ${i.g}</span></td><td class="mono">${fp(i.price)}</td><td class="mono ${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td class="${up?"up":dn?"dn":""}">${tx}</td><td>${rgc(i)}</td><td class="mono ${n>.15?"up":n<-.15?"dn":""}">${n>=0?"+":""}${n.toFixed(2)}</td><td>${i.pos?`<span class="tag ${i.pos.dir>0?"up":"dn"}">${i.pos.dir>0?"L":"S"}</span>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="7" class="note">Eşleşen enstrüman yok.</td></tr>';
  const I=S.I.find(i=>i.sym===sel),all=[...I.px,...I.t3,...I.em,...(I.pos?[I.pos.entry,I.pos.stop]:[])],mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1;
  $("ct").innerHTML=I.sym+" · "+I.name+" · "+I.g+" "+rgTag(I)+" "+(I.pos?'<span class="tag up">POZİSYON AÇIK</span>':S.last&&S.last.sym===I.sym?'<span class="tag dn">SON İŞLEM: '+S.last.tag+'</span>':"");
  const mk=I.mk.map(m=>{const x=m.i/(I.px.length-1||1)*300,y=146-((I.px[m.i]-mn)/rg)*142;return m.d===0?`<text x="${x}" y="10" font-size="9" text-anchor="middle" fill="var(--acc)">◆</text>`:`<text x="${x}" y="${y+(m.d>0?10:-4)}" font-size="9" text-anchor="middle" fill="${m.d>0?"var(--up)":"var(--dn)"}">${m.d>0?"▲":"▼"}</text>`}).join("");
@@ -324,40 +329,83 @@ function render(){
  $("univ").textContent="Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri");
  $("plat").innerHTML=Object.keys(PL).map(k=>`<button data-p="${k}" class="${univ.has(k)?"on":""}">${PL[k]}</button>`).join("");
  $("pnote").textContent=PNOTE||"En fazla 3 piyasa aynı anda seçilebilir · piyasa başına en fazla "+Math.ceil(+$("maxp").value/Math.max(1,univ.size))+" pozisyon";
- $("nstate").textContent=(on()?"· ajan açık":"· ajan kapalı")+" · "+(LIVE?"CANLI HABER":"simüle haber");$("lstat").textContent=LMSG;
- $("nlist").innerHTML=S.feed.slice(-9).reverse().map(i=>`<li><b class="mono ${i.s>.15?"up":i.s<-.15?"dn":""}">${i.s>.15?"▲":i.s<-.15?"▼":"•"} ${i.s>=0?"+":""}${i.s.toFixed(2)}</b><span><b>${esc(i.sym)}</b> ${esc(i.title)}${i.src?` <span class="note">[${esc(i.src)}]</span>`:""}</span></li>`).join("")||'<li class="note">Henüz haber yok.</li>'}
+ $("nstate").textContent=(on()?"ajan açık":"ajan kapalı")+" · "+(LIVE?"ANLIK HABER":"simüle");$("lstat").textContent=LMSG;
+ $("nlist").innerHTML=S.feed.slice(-20).reverse().map(i=>{const t=esc(i.title),lk=(i.url&&/^https?:\/\//.test(i.url))?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${t}</a>`:t;return`<li><b class="mono ${i.s>.15?"up":i.s<-.15?"dn":""}">${i.s>.15?"▲":i.s<-.15?"▼":"•"} ${i.s>=0?"+":""}${i.s.toFixed(2)}</b><span><b>${esc(i.sym)}</b> ${lk}${i.src?` <span class="note">[${esc(i.src)}]</span>`:""}</span></li>`}).join("")||'<li class="note">Henüz haber yok.</li>'}
 function mini(I){const px=I.px.slice(-60),t3=I.t3.slice(-60),em=I.em.slice(-60),p=I.pos,all=[...px,...t3,...em,p.entry,p.stop],
  mn=Math.min(...all),rg=(Math.max(...all)-mn)||1,y=v=>(52-((v-mn)/rg)*48).toFixed(1),pl=p.dir*(I.price-p.entry)*p.units;
  return`<div class="mc ${I.sym===sel?"on":""}" data-s="${I.sym}"><div class="mh"><b>${I.sym}</b><span class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</span></div><svg viewBox="0 0 300 56" preserveAspectRatio="none" style="height:56px"><line x1="0" x2="300" y1="${y(p.entry)}" y2="${y(p.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${y(p.stop)}" y2="${y(p.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>${line(px,mn,rg,56,"var(--ink)",1)}${line(em,mn,rg,56,"var(--blue)",1.2)}${line(t3,mn,rg,56,"var(--acc)",1.8)}</svg></div>`}
 function pat(I){if(I.pat)return I.pat;const k=new Set([I.name.toLowerCase()]),t=I.sym.replace(/-USD$/,"").toLowerCase();if(t.length>=3&&/^[a-z0-9]+$/.test(t))k.add(t);
  return I.pat=new RegExp("(^|[^\\p{L}\\p{N}_])(?:"+[...k].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")([^\\p{L}\\p{N}_]|$)","u")}
-function ingestLive(d){
+function ingestLive(d,keepMsg){
  S.seen=S.seen||new Set();let nNew=0;
  [...d.items].reverse().forEach(it=>{const key=it.source+"|"+it.title;if(S.seen.has(key))return;S.seen.add(key);nNew++;
   const age=Math.max(0,d.now-it.ts),ts=S.t-age,rec={title:it.title,ts,s:it.s,src:it.source};
-  let targets=it.syms.map(x=>S.I.find(i=>i.sym===x)).filter(Boolean);const tl=it.title.toLowerCase();
+  let targets=(it.syms||[]).map(x=>S.I.find(i=>i.sym===x)).filter(Boolean);const tl=it.title.toLowerCase();
   S.I.forEach(i=>{if(!targets.includes(i)&&pat(i).test(tl))targets.push(i)});
-  const macro=!targets.length;if(macro)targets=S.I.filter(i=>it.groups.includes(i.g));
+  const macro=!targets.length;if(macro)targets=S.I.filter(i=>(it.groups||[]).includes(i.g));
   targets.forEach(I=>{I.news.push(macro?{...rec,m:true}:{...rec});if(I.news.length>60)I.news.shift()});
-  S.feed.push({sym:it.syms[0]||it.groups.join("/")||"GENEL",title:it.title,s:it.s,ts,src:it.source});if(S.feed.length>60)S.feed.shift();
-  if(age<900&&Math.abs(it.s)>=.5)log("HABER",it.syms[0]||it.groups[0]||"GENEL",it.s.toFixed(2),it.title+" ["+it.source+"]",it.s>0?"up":"dn")});
- const ok=d.feeds.filter(f=>f.ok).length;LMSG="Kanal: "+ok+"/"+d.feeds.length+" çalışıyor · "+d.items.length+" haber · yeni: "+nNew+" · "+new Date().toLocaleTimeString("tr-TR")}
-let LASTF=0;
-async function pollNews(){
+  const first=(targets[0]&&!macro?targets[0].sym:(it.syms&&it.syms[0])||(it.groups&&it.groups.join("/"))||"GENEL");
+  S.feed.push({sym:first,title:it.title,s:it.s,ts,src:it.source,url:it.url||""});if(S.feed.length>120)S.feed.shift();
+  if(age<900&&Math.abs(it.s)>=.5)log("HABER",first,it.s.toFixed(2),it.title+" ["+it.source+"]",it.s>0?"up":"dn")});
+ if(!keepMsg){const ok=d.feeds.filter(f=>f.ok).length;LMSG="Kanal: "+ok+"/"+d.feeds.length+" · "+d.items.length+" haber · yeni: "+nNew+" · "+new Date().toLocaleTimeString("tr-TR")}
+ return nNew}
+const LIVE_FEEDS=[
+ ["CNBC Top","https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",["Endeks","Nasdaq/ABD"]],
+ ["CNBC Finance","https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664",["Endeks","Nasdaq/ABD","Forex"]],
+ ["WSJ Markets","https://feeds.content.dowjones.io/public/rss/RSSMarketsMain",["Endeks","Nasdaq/ABD","Forex"]],
+ ["Cointelegraph","https://cointelegraph.com/rss",["Kripto"]],
+ ["Decrypt","https://decrypt.co/feed",["Kripto"]],
+ ["OilPrice","https://oilprice.com/rss/main",["Emtia"]],
+ ["Investing.com","https://www.investing.com/rss/news.rss",["Endeks","Forex","Emtia"]],
+ ["Bloomberg HT","https://www.bloomberght.com/rss",["BIST","Forex","Emtia"]],
+ ["AA Ekonomi","https://www.aa.com.tr/tr/rss/default?cat=ekonomi",["BIST","Forex"]],
+ ["BBC Business","https://feeds.bbci.co.uk/news/business/rss.xml",["Endeks","Forex"]]];
+async function fetchDirectLive(){
+ const now=Date.now()/1000;let ok=0;const items=[];
+ const jobs=LIVE_FEEDS.map(async([name,rss,groups])=>{
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),6000);
+  try{const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(rss),{cache:"no-store",signal:c.signal});
+   clearTimeout(to);if(!r.ok)return;const j=await r.json();if(j.status!=="ok"||!Array.isArray(j.items))return;ok++;
+   j.items.forEach(x=>{const title=(x.title||"").trim();if(!title)return;
+    const rawTs=x.pubDate?Date.parse(x.pubDate.replace(" ","T")+"Z"):NaN;
+    const ts=Number.isFinite(rawTs)?rawTs/1000:now;
+    items.push({title,ts,source:name,s:hscore(title),syms:[],groups,url:x.link||""})})}
+  catch{clearTimeout(to)}});
+ await Promise.allSettled(jobs);
+ items.sort((a,b)=>b.ts-a.ts);
+ return{ok,total:LIVE_FEEDS.length,now,feeds:LIVE_FEEDS.map((f,i)=>({ok:i<ok})),items}}
+let LASTF=0,LASTD=0,POLLING=false;
+async function pollNews(force){
  if(!$("live").checked){LIVE=false;LMSG="Canlı haber kapalı.";return}
- const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
- const urls=local?["http://127.0.0.1:8765/news","news.json"]:["news.json"];
- if(!local&&LIVE&&Date.now()-LASTF<240000)return;
- let d=null,why="";
- for(const u of urls){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
-   const r=await fetch(u+(u==="news.json"?"?t="+Date.now():""),{cache:"no-store",signal:c.signal});clearTimeout(to);
-   if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();
-   if(j&&j.items&&j.items.length){d=j;break}why="haber dosyası boş"}catch(e){why=String(e.message||e)}}
- if(d){LASTF=Date.now();const age=Math.max(0,Date.now()/1000-(d.updated||d.now));if(d.generated)d.now=Date.now()/1000;
-  if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
-  ingestLive(d);LIVE=true;LMSG+=" · veri "+Math.round(age/60)+" dk önce"}
- else{LIVE=false;LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor."}
- render()}
+ if(POLLING)return;POLLING=true;
+ try{
+  const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  let d=null,why="",usedLocal=false,parts=[];
+  if(local){try{const c=new AbortController(),to=setTimeout(()=>c.abort(),2500);
+    const r=await fetch("http://127.0.0.1:8765/news",{cache:"no-store",signal:c.signal});clearTimeout(to);
+    if(r.ok){const j=await r.json();if(j&&j.items&&j.items.length){d=j;usedLocal=true}}}catch{}}
+  if(d){
+   if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
+   ingestLive(d);LIVE=true;LASTF=Date.now();render();return}
+  if(force||!LASTF||Date.now()-LASTF>=180000){
+   try{const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
+    const r=await fetch("news.json?t="+Date.now(),{cache:"no-store",signal:c.signal});clearTimeout(to);
+    if(r.ok){const j=await r.json();if(j&&j.items&&j.items.length){LASTF=Date.now();
+     const age=Math.round(Math.max(0,Date.now()/1000-(j.updated||j.now))/60);if(j.generated)j.now=Date.now()/1000;
+     if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
+     const nn=ingestLive(j,true);LIVE=true;
+     parts.push(`Arşiv: ${j.feeds.filter(f=>f.ok).length}/${j.feeds.length} kanal · ${j.items.length} haber (+${nn}, ${age} dk)`)}else why="haber dosyası boş"}else why="HTTP "+r.status}
+   catch(e){why=String(e.message||e)}}
+  if(force||!LASTD||Date.now()-LASTD>=90000){
+   LASTD=Date.now();const dr=await fetchDirectLive();
+   if(dr.items.length){
+    if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
+    const nn=ingestLive(dr,true);LIVE=true;
+    parts.unshift(`Anlık: ${dr.ok}/${dr.total} site (+${nn} yeni)`)}
+   else if(!LIVE)why=why||"canlı sitelere erişilemedi"}
+  if(parts.length)LMSG=parts.join(" · ")+" · "+new Date().toLocaleTimeString("tr-TR");
+  else if(!LIVE)LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor.";
+  render()}finally{POLLING=false}}
 const CFG_KEY="mtab_settings_v1";
 const CFG_VALS=["risk","maxp","per","fac","conf","eexit","mkt","spd","nthr","nstop"];
 const CFG_CHK=["newson","newsent","live","mtf","follow"];
@@ -391,6 +439,8 @@ $("tb").onclick=e=>{const r=e.target.closest("tr[data-s]");if(r){sel=r.dataset.s
 $("minis").onclick=e=>{const r=e.target.closest(".mc");if(r){sel=r.dataset.s;render()}};
 $("plat").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;PNOTE="";if(univ.has(p))univ.delete(p);else if(univ.size<3)univ.add(p);else PNOTE="En fazla 3 piyasa seçilebilir. Önce birini kapat.";saveCfg();render()};
 $("tabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;render()}};
+$("q").oninput=render;
+$("nrefresh").onclick=()=>pollNews(true);
 function heat(){const N=+$("conf").value||3;$("heat").innerHTML=S.I.map(i=>{const ch=(i.price/i.open0-1)*100,st=i.bull>=N?"u":i.price<i.em21?"d":"n";
  return`<div class="hc ${st} ${i.pos?"h":""} ${inUniv(i)?"":"o"}" data-s="${i.sym}" title="${esc(i.name)} · ${esc(i.g)}"><b>${esc(i.sym.replace("-USD","").slice(0,6))}</b><i>${ch>=0?"+":""}${ch.toFixed(1)}%</i></div>`}).join("")}
 function ticker(){const ev=S.feed.slice(-8).map(f=>`<span class="${f.s>.15?"up":f.s<-.15?"dn":""}">◆ ${esc(f.sym)} ${f.s>=0?"+":""}${f.s.toFixed(2)} ${esc(f.title.slice(0,64))}</span>`),op=S.I.filter(i=>i.pos).map(i=>`<span class="up">▲ ${esc(i.sym)} AÇIK</span>`);

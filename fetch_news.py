@@ -8,7 +8,7 @@ NS.STORE.refresh()
 snap = NS.STORE.snapshot()
 snap["now"] = time.time()
 snap["generated"] = True
-snap["items"] = snap["items"][:400]
+snap["items"] = snap["items"][:600]
 with open("news.json", "w", encoding="utf-8") as f:
     json.dump(snap, f, ensure_ascii=False, separators=(",", ":"))
 ok = sum(1 for x in snap["feeds"] if x["ok"])

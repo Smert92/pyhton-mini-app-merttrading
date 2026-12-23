@@ -26,8 +26,12 @@ python3 merttradingalgoboth.py --headless 1500
 python3 news_server.py
 ```
 
+## Kapsam
+- **250 enstrüman:** Kripto (42), ABD Hisse / Nasdaq (74), Emtia (30), Forex (30), BIST (48), Global Endeks (26)
+- **Anlık canlı haber:** PWA açıkken 10 büyük küresel kaynaktan doğrudan (`rss2json`) anlık çekim + GitHub Actions üzerinden **15 dakikada bir** güncellenen **36 kaynaklı** `news.json` (maks. 600 haber) + yerel `news_server.py` desteği (30 sn yenileme).
+
 ## Dosyalar
-- `index.html`, `manifest.webmanifest`, `sw.js`, `icon-*.png` — Kurulabilir PWA arayüzü
-- `merttradingalgoboth.py` — Tkinter arayüzlü / `--headless` Python karşılığı
-- `news_server.py` — Yerel canlı RSS haber & skorlama sunucusu
-- `fetch_news.py` & `.github/workflows/news.yml` — Her 2 saatte bir `news.json` güncelleyen GitHub Actions akışı
+- `index.html`, `manifest.webmanifest`, `sw.js`, `icon-*.png` — Kurulabilir PWA arayüzü (arama kutulu, tıklanabilir haber bağlantılı)
+- `merttradingalgoboth.py` — Tkinter arayüzlü / `--headless` Python karşılığı (250 enstrüman)
+- `news_server.py` — Yerel canlı RSS haber & skorlama sunucusu (36 kaynak)
+- `fetch_news.py` & `.github/workflows/news.yml` — Her 15 dakikada bir `news.json` güncelleyen GitHub Actions akışı
