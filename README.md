@@ -1,6 +1,6 @@
 # MERTTRADİNGALGOBOTH
 
-Tillson T3 (7, 0.7), EMA21, çoklu zaman dilimi (`G / 1S / 2S`) ve haber skoru destekli kâğıt üstü alım-satım simülatörü (**gerçek emir yok, yatırım tavsiyesi değildir**).
+Tillson T3 (3, 0.7), EMA21, çoklu zaman dilimi (`G / 1S / 2S`) kâğıt üstü alım-satım simülatörü (**gerçek emir yok, yatırım tavsiyesi değildir**).
 
 ## Canlı Uygulama (PWA)
 Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
