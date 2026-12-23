@@ -40,7 +40,7 @@ try:
 except Exception:  # news_server.py yoksa simüle haber
     NS = None
 
-START, STEP, HL, LEV = 1000, 900, 6 * 3600, 5
+START, STEP, HL, LEV = 1000.0, 900, 6 * 3600, 5
 FEE = {"Emtia": .0003, "Endeks": .0002, "Kripto": .0006, "Forex": .0001, "Nasdaq/ABD": .0003, "BIST": .0004}
 GROUPS = {"Kripto": "Kripto", "Nasdaq/ABD": "ABD Hisse + Nasdaq", "Emtia": "Emtia", "Forex": "Forex",
           "BIST": "Borsa İstanbul", "Endeks": "Endeks"}
