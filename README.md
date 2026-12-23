@@ -5,7 +5,7 @@ Tillson T3 (7, 0.7), EMA21, çoklu zaman dilimi (`G / 1S / 2S`) ve haber skoru d
 ## Canlı Uygulama (PWA)
 Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
 
-**https://smert92.github.io/pyhton-mini-app-merttrading/**
+** https://smert92.github.io/pyhton-mini-app-merttrading/ **
 
 ### Kurulum
 - **Android (Chrome / Edge):** Bağlantıyı açın, üst çubuktaki **Uygulamayı Kur** butonuna veya tarayıcı menüsündeki **Ana ekrana ekle / Uygulamayı yükle** seçeneğine dokunun.
