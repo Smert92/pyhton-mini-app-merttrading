@@ -20,7 +20,7 @@
 --fh:Orbitron,"Arial Narrow",system-ui,sans-serif;--fm:"JetBrains Mono","Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;padding:8px;min-width:1200px;-webkit-text-size-adjust:100%;color:var(--ink);font:12px/1.45 var(--fm);
+body{margin:0;padding:8px;min-width:0;-webkit-text-size-adjust:100%;color:var(--ink);font:12px/1.45 var(--fm);
 background:radial-gradient(ellipse at 8% 0%,rgba(70,217,255,.13),transparent 42%),radial-gradient(ellipse at 95% 12%,rgba(167,139,255,.15),transparent 40%),radial-gradient(ellipse at 40% 105%,rgba(255,110,40,.10),transparent 45%),var(--bg);background-attachment:fixed}
 #stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .mono{font-family:var(--fm)}.up{color:var(--up)}.dn{color:var(--dn)}.note{font-size:10.5px;color:var(--mute)}
@@ -37,9 +37,14 @@ h1{font:700 19px/1 var(--fh);letter-spacing:.05em;margin:0;background:linear-gra
 .kpis{display:flex;gap:18px;justify-content:center}
 .kpi span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .kpi b{font:700 14px var(--fm)}.kpi.big b{font:700 22px var(--fh);color:var(--up);text-shadow:0 0 14px rgba(45,255,176,.45)}
-.hr{text-align:right}.hr #clk{font-size:15px;letter-spacing:.06em}
-.chip{display:inline-block;margin:3px 0 0 6px;font:700 9px var(--fm);letter-spacing:.12em;padding:2px 7px;border-radius:3px;border:1px solid var(--blue);color:var(--blue)}
+.hr{text-align:right}.hr #clk{font-size:15px;letter-spacing:.06em}.hchips{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-top:3px}
+.chip{display:inline-block;margin:0;font:700 9px var(--fm);letter-spacing:.12em;padding:2px 7px;border-radius:3px;border:1px solid var(--blue);color:var(--blue)}
+.chip.off{border-color:var(--acc);color:var(--acc)}.chip.off .dot{background:var(--acc);box-shadow:0 0 8px var(--acc);animation:none}
 .chip .dot{margin-right:5px}
+button.inst{flex:none;padding:3px 9px;font-size:9px;letter-spacing:.1em;background:linear-gradient(90deg,var(--blue),var(--vio));color:var(--on);border:0;box-shadow:0 0 12px rgba(70,217,255,.35)}
+.itip{margin:6px 0 0;padding:7px 10px;border:1px solid var(--blue);border-radius:4px;background:rgba(7,12,28,.95);color:var(--ink);font-size:11px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.itip button{flex:none;padding:3px 8px;font-size:9px}
+[hidden]{display:none!important}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dn);box-shadow:0 0 8px var(--dn);animation:p 1.4s infinite}
 @keyframes p{50%{opacity:.25}}
 .tkw{display:flex;align-items:stretch;margin:6px 0;border:1px solid var(--line);border-radius:4px;background:rgba(70,217,255,.05);overflow:hidden}
@@ -92,20 +97,30 @@ tr.r{cursor:pointer}tr.sel td{background:rgba(70,217,255,.1)}tr.held td:first-ch
 .tag{font:700 9px var(--fm);letter-spacing:.06em;padding:1px 5px;border-radius:3px;border:1px solid currentColor;margin-right:5px;display:inline-block}
 .rules{line-height:1.6}.foot{margin:10px 4px 4px}
 
-@media (max-width:900px){
-body{min-width:0;padding:8px;font-size:13px}
+@media (max-width:1180px){
 .hdr{grid-template-columns:1fr;gap:8px}
+.kpis{flex-wrap:wrap;justify-content:flex-start}
+.hr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;text-align:left}
+.grid{grid-template-columns:280px minmax(0,1fr)}
+.grid>.col:nth-child(3){grid-column:1/-1;grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+body{min-width:0;padding:8px;font-size:13px;overflow-x:clip}
+.hdr{grid-template-columns:1fr;gap:8px}
+.brand{min-width:0}.logo{flex:none;width:32px;height:32px;font-size:12px}
+h1{font-size:clamp(12px,4.1vw,19px);letter-spacing:.03em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;justify-content:stretch}
 .kpi.big{grid-column:1/-1}.kpi.big b{font-size:26px}
 .hr{display:flex;justify-content:space-between;align-items:center;text-align:left}
 .grid{display:flex;flex-direction:column;gap:8px}.col{display:contents}
+.grid .pn{min-width:0;max-width:100%;width:100%}
 #p-bh,#bhs{order:1}#p-eq{order:2}#p-chart{order:3}#p-open{order:4}#p-minis{order:5}#p-plat{order:6}#p-news{order:7}#p-log{order:8}#p-heat{order:9}#p-list{order:10}#p-set{order:11}#p-rules{order:12}
 .bh img{height:140px;object-fit:cover}
 .mini{grid-template-columns:1fr 1fr}
 .heat{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}.hc{height:36px}
 button{padding:12px 10px;font-size:11px;touch-action:manipulation}.tabs button{padding:9px 11px}
 select,input[type=number]{padding:9px 8px;font-size:16px}
-.scroll{max-height:380px}.log{max-height:340px}
+.scroll{max-height:380px;max-width:100%;overflow:auto}.log{max-height:340px}
 .blk{min-width:640px}
 #px{height:230px!important}
 .tkl{padding:6px 8px}
@@ -117,7 +132,7 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
 <header class="hdr pn">
   <div class="brand"><div class="logo">MT</div><h1>MERTTRADİNGALGOBOTH</h1></div>
   <div class="kpis">
-    <div class="kpi big"><span>Toplam bakiye</span><b id="bal" class="mono">$1000</b></div>
+    <div class="kpi big"><span>Toplam bakiye</span><b id="bal" class="mono">$10,000.00</b></div>
     <div class="kpi"><span>Getiri</span><b id="pnl" class="mono">+0.0%</b></div>
     <div class="kpi"><span>Açık pozisyon</span><b id="cnt">açık: 0</b></div>
     <div class="kpi"><span>İşlem</span><b id="n">0</b></div>
@@ -126,8 +141,9 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
     <div class="kpi"><span>Kazanma</span><b id="wr">—</b></div>
     <div class="kpi"><span>Maks. düşüş</span><b id="dd">0%</b></div>
   </div>
-  <div class="hr"><div id="clk" class="mono"></div><div><span class="chip"><i class="dot"></i>CANLI AKIŞ</span><span class="chip">PAPER</span></div></div>
+  <div class="hr"><div id="clk" class="mono"></div><div class="hchips"><span class="chip" id="netchip"><i class="dot"></i>CANLI AKIŞ</span><span class="chip">PAPER</span><button type="button" id="installBtn" class="inst" hidden>Uygulamayı Kur</button></div></div>
 </header>
+<div id="installTip" class="itip" hidden><span id="installTipTxt"></span><button type="button" id="installTipClose">Kapat</button></div>
 <div class="tkw"><span class="tkl">● AKIŞ</span><div class="tk" id="tk"></div></div>
 
 <div class="grid">
@@ -193,8 +209,8 @@ const U=[["BTC-USD","Kripto","Bitcoin",90000,0.006],["ETH-USD","Kripto","Ethereu
 const FEE={Emtia:.0003,Endeks:.0002,Kripto:.0006,Forex:.0001,"Nasdaq/ABD":.0003,BIST:.0004};
 const TABS=["Hepsi","Kripto","Emtia","Endeks","Forex","Nasdaq/ABD","BIST","Açık"];
 const MK={trend:{mu:.0018,sw:.03},mix:{mu:.001,sw:.08},flat:{mu:0,sw:.1}};
-const POS={beats:1,beat:.8,surge:1,surges:1.2,soars:1.2,jumps:.9,rally:.8,record:.8,upgrade:1,upgrades:1,raises:.7,profit:.6,growth:.6,approval:.9,partnership:.6,wins:.7,strong:.5,buyback:.7,dividend:.4,breakthrough:.9,demand:.3,contract:.4,rekor:.8,kâr:.6,onay:.8,büyüme:.6};
-const NEG={misses:1,miss:.8,plunge:1,plunges:1.2,tumbles:1.1,crash:1.2,downgrade:1,downgrades:1,lawsuit:.8,probe:.8,investigation:.8,fraud:1.3,bankruptcy:1.4,layoffs:.8,recall:.9,warning:.7,loss:.7,losses:.7,ban:.8,sanctions:.8,default:1.1,breach:.9,cuts:.6,weak:.5,fears:.6,selloff:.9,zarar:.7,soruşturma:.8,dava:.7,iflas:1.4,düştü:.7};
+const POS={beats:1,beat:.8,surge:1,surges:1.2,soars:1.2,jumps:.9,rally:.8,record:.8,upgrade:1,upgrades:1,raises:.7,profit:.6,growth:.6,approval:.9,partnership:.6,wins:.7,strong:.5,buyback:.7,dividend:.4,breakthrough:.9,demand:.3,contract:.4,rekor:.8,kâr:.6,onay:.8,büyüme:.6,rallies:.9,approved:.9,gains:.6,rises:.5};
+const NEG={misses:1,miss:.8,plunge:1,plunges:1.2,tumbles:1.1,crash:1.2,downgrade:1,downgrades:1,lawsuit:.8,probe:.8,investigation:.8,fraud:1.3,bankruptcy:1.4,layoffs:.8,recall:.9,warning:.7,loss:.7,losses:.7,ban:.8,sanctions:.8,default:1.1,breach:.9,cuts:.6,weak:.5,fears:.6,selloff:.9,zarar:.7,soruşturma:.8,dava:.7,iflas:1.4,düştü:.7,recession:.8,tariffs:.6};
 const NOT=new Set(["not","no","fails","denies","without","değil"]);
 const TP=["{c} beats expectations, outlook raised","{c} surges on record demand","Analysts upgrade {c} after strong results","{c} wins major contract as partnership expands","{c} receives regulatory approval","{c} rekor kâr açıkladı"];
 const TN=["{c} misses expectations, cuts outlook","{c} plunges amid fraud investigation","Analysts downgrade {c} on weak demand","{c} faces lawsuit and recall","{c} hit by data breach, regulators open probe","{c} hakkında soruşturma ve dava"];
@@ -340,20 +356,40 @@ async function pollNews(){
  if(d){LASTF=Date.now();const age=Math.max(0,Date.now()/1000-(d.updated||d.now));if(d.generated)d.now=Date.now()/1000;
   if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
   ingestLive(d);LIVE=true;LMSG+=" · veri "+Math.round(age/60)+" dk önce"}
- else{LIVE=false;LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor. Kurulum: README'deki GitHub Actions adımı."}
+ else{LIVE=false;LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor."}
  render()}
+const CFG_KEY="mtab_settings_v1";
+const CFG_VALS=["risk","maxp","per","fac","conf","eexit","mkt","spd","nthr","nstop"];
+const CFG_CHK=["newson","newsent","live","mtf","follow"];
+function saveCfg(){try{const c={univ:[...univ]};CFG_VALS.forEach(k=>c[k]=$(k).value);CFG_CHK.forEach(k=>c[k]=$(k).checked);localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch{}}
+function loadCfg(){try{const raw=localStorage.getItem(CFG_KEY);if(!raw)return;const c=JSON.parse(raw);if(Array.isArray(c.univ)){const ok=c.univ.filter(k=>Object.prototype.hasOwnProperty.call(PL,k)).slice(0,3);if(ok.length)univ=new Set(ok)}
+ CFG_VALS.forEach(k=>{if(c[k]!==undefined&&$(k))$(k).value=String(c[k])});
+ CFG_CHK.forEach(k=>{if(typeof c[k]==="boolean"&&$(k))$(k).checked=c[k]});
+ $("rv").textContent=$("risk").value;$("mv").textContent=$("maxp").value}catch{}}
+function updateNet(){const nc=$("netchip");if(!nc)return;const onl=navigator.onLine!==false;nc.classList.toggle("off",!onl);nc.innerHTML='<i class="dot"></i>'+(onl?"CANLI AKIŞ":"ÇEVRİMDIŞI")}
+addEventListener("online",()=>{updateNet();pollNews()});
+addEventListener("offline",updateNet);
+function showTip(txt){$("installTipTxt").textContent=txt;$("installTip").hidden=false}
+$("installTipClose").onclick=()=>{$("installTip").hidden=true};
+(function(){const btn=$("installBtn"),standalone=(matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+ let deferred=null;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+ if(!standalone&&isIOS)btn.hidden=false;
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!standalone)btn.hidden=false});
+ addEventListener("appinstalled",()=>{deferred=null;btn.hidden=true;showTip("MertAlgo cihazınıza kuruldu.")});
+ btn.onclick=async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;btn.hidden=true}else if(isIOS){showTip("Safari'de Paylaş (↑) → Ana Ekrana Ekle adımlarıyla uygulama olarak kurabilirsiniz.")}}})();
 function stop(){clearInterval(timer);S.run=false;$("go").textContent="Başlat"}
 function start(){S.run=true;$("go").textContent="Duraklat";timer=setInterval(()=>bar(false),+$("spd").value)}
 $("go").onclick=()=>S.run?stop():start();
 $("reset").onclick=()=>{stop();init()};
-$("spd").onchange=()=>{if(S.run){stop();start()}};
-["per","fac","mkt","conf","eexit"].forEach(i=>$(i).onchange=()=>{if(!S.run)init()});
-$("newson").onchange=render;
-$("maxp").oninput=()=>{$("mv").textContent=$("maxp").value;render()};
-$("risk").oninput=()=>$("rv").textContent=$("risk").value;
+$("spd").onchange=()=>{saveCfg();if(S.run){stop();start()}};
+["per","fac","mkt","conf","eexit"].forEach(i=>$(i).onchange=()=>{saveCfg();if(!S.run)init()});
+["nthr","nstop","newsent","live","mtf","follow"].forEach(i=>$(i).onchange=()=>{saveCfg();if(i==="live")pollNews()});
+$("newson").onchange=()=>{saveCfg();render()};
+$("maxp").oninput=()=>{$("mv").textContent=$("maxp").value;saveCfg();render()};
+$("risk").oninput=()=>{$("rv").textContent=$("risk").value;saveCfg()};
 $("tb").onclick=e=>{const r=e.target.closest("tr[data-s]");if(r){sel=r.dataset.s;render()}};
 $("minis").onclick=e=>{const r=e.target.closest(".mc");if(r){sel=r.dataset.s;render()}};
-$("plat").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;PNOTE="";if(univ.has(p))univ.delete(p);else if(univ.size<3)univ.add(p);else PNOTE="En fazla 3 piyasa seçilebilir. Önce birini kapat.";render()};
+$("plat").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;PNOTE="";if(univ.has(p))univ.delete(p);else if(univ.size<3)univ.add(p);else PNOTE="En fazla 3 piyasa seçilebilir. Önce birini kapat.";saveCfg();render()};
 $("tabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;render()}};
 function heat(){const N=+$("conf").value||3;$("heat").innerHTML=S.I.map(i=>{const ch=(i.price/i.open0-1)*100,st=i.bull>=N?"u":i.price<i.em21?"d":"n";
  return`<div class="hc ${st} ${i.pos?"h":""} ${inUniv(i)?"":"o"}" data-s="${i.sym}" title="${esc(i.name)} · ${esc(i.g)}"><b>${esc(i.sym.replace("-USD","").slice(0,6))}</b><i>${ch>=0?"+":""}${ch.toFixed(1)}%</i></div>`}).join("")}
@@ -371,6 +407,7 @@ $("heat").onclick=e=>{const r=e.target.closest(".hc");if(r){sel=r.dataset.s;rend
   if(!red)requestAnimationFrame(f)}
  addEventListener("resize",rs);rs();requestAnimationFrame(f)})();
 const tick=()=>{$("clk").textContent=new Date().toISOString().slice(11,19)+" UTC"};tick();setInterval(tick,1000);
+loadCfg();updateNet();
 init();
 pollNews();setInterval(pollNews,30000);
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
