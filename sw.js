@@ -1,4 +1,4 @@
-const V = "mtab-v5";
+const V = "mtab-v6";
 const CORE = [
   "./",
   "index.html",

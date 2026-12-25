@@ -160,13 +160,13 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
   <div class="set">
   <div><label>İşlem başı risk: <b id="rv">0.5</b>%</label><input type="range" id="risk" min="0.25" max="3" step="0.25" value="0.5"></div>
   <div><label>Maks. açık pozisyon: <b id="mv">8</b></label><input type="range" id="maxp" min="1" max="24" step="1" value="8"></div>
-  <div><label>T3 periyot</label><input type="number" id="per" value="3" min="2" max="50"></div>
+  <div><label>T3 periyot</label><input type="number" id="per" value="7" min="2" max="50"></div>
   <div><label>T3 faktör</label><input type="number" id="fac" value="0.7" min="0.1" max="1" step="0.1"></div>
   <div><label>Onay mum sayısı</label><input type="number" id="conf" value="3" min="1" max="10"></div>
   <div><label>Piyasa rejimi</label><select id="mkt"><option value="trend">Trendli</option><option value="mix" selected>Karışık</option><option value="flat">Yatay</option></select></div>
   <div><label>Hız</label><select id="spd"><option value="700">Normal</option><option value="250" selected>Hızlı</option><option value="80">Çok hızlı</option></select></div>
   <div><label>Haber stop eşiği (≤ −)</label><input type="number" id="nstop" value="0.5" min="0.3" max="1" step="0.05"></div>
-  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="newson" checked><label for="newson">Haber ajanı açık (veto, onay, haber stopu)</label></div>
+  <div class="sw" style="grid-column:1/3"><input type="checkbox" id="newson" checked><label for="newson">Haber ajanı açık (veto ve haber stopu)</label></div>
   <div class="sw" style="grid-column:1/3"><input type="checkbox" id="live" checked><label for="live">Anlık canlı haber (siteler + news.json)</label></div>
   <div class="sw" style="grid-column:1/3"><input type="checkbox" id="follow" checked><label for="follow">Grafik işlemi otomatik takip etsin</label></div>
 </div>
@@ -190,7 +190,7 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
   <div id="p-open" class="pn"><div class="ph"><span>Açık pozisyonlar</span></div><div id="open"><div class="note">Henüz yok.</div></div></div>
   <div id="p-news" class="pn"><div class="ph"><span>Global haber akışı</span><span style="display:flex;align-items:center;gap:6px"><span class="note" id="nstate"></span><button type="button" id="nrefresh" class="nref">Yenile</button></span></div><div class="note" id="lstat"></div><ul class="nl" id="nlist"></ul></div>
   <div id="p-log" class="pn"><div class="ph"><span>Canlı işlemler · karar izi</span></div><div class="log" id="log"><div class="note" style="padding:8px 0">Başlat’a bas.</div></div></div>
-  <div id="p-rules" class="pn"><div class="ph"><span>Strateji</span></div><div class="note rules">15 dk, 1S, 2S ve G ayrı ayrı işlem açar. AL: T3 (3, 0.7) üstünde 3 mum onayı, fiyat kendi EMA21 üstünde ve günlük kapanış günlük EMA21 üstünde. Çıkış: kendi veya günlük EMA21 altı kapanış, ATR×1.5 stop, 3 mum T3 altı ya da haber stopu. Hedefler ATR×1.5 / ×3 / ×4.5: sırayla %33, %33, kalan %34 satılır. Olumsuz haber girişi engeller; haber tek başına işlem açmaz. Yalnız alış yönlü.</div></div>
+  <div id="p-rules" class="pn"><div class="ph"><span>Strateji</span></div><div class="note rules">Pozisyon yalnızca <b>15 dk</b> zaman diliminde açılır (diğer zaman dilimlerinde ayrı pozisyon açılmaz). Önce büyük zaman dilimleri (<b>G, 2S, 1S</b>) kontrol edilir: üçü de T3 (7, 0.7) AL konumunda ve kendi EMA21 üstündeyse, 15 dk'da da 3 mum T3 AL onayı + EMA21 üstü oluştuğunda pozisyon açılır. Çıkış: 15 dk veya günlük EMA21 altı kapanış, ATR×1.5 stop, 15 dk T3 SAT ya da haber stopu. Hedefler ATR×1.5 / ×3 / ×4.5: sırayla %33, %33, kalan %34 satılır. Olumsuz haber girişi engeller. Yalnız alış yönlü.</div></div>
  </div>
 </div>
 <p class="note foot">Tüm fiyatlar rastgele üretilir; semboller ve başlangıç fiyatları yalnızca örnektir, gerçek piyasa verisi değildir. Canlı haber açıkken haberler doğrudan global haber sitelerinden (CNBC, WSJ, Cointelegraph, Decrypt, OilPrice, Investing.com, Bloomberg HT, AA Ekonomi, BBC) anlık olarak çekilir ve 15 dakikada bir güncellenen 36 kaynaklı news.json ile birleştirilir. Yatırım tavsiyesi değildir.</p>
@@ -225,12 +225,12 @@ const fp=p=>p>=1000?p.toLocaleString("en",{maximumFractionDigits:0}):p>=100?p.to
 const hscore=t=>{const k=t.toLowerCase().match(/[\wçğıöşü]+/g)||[];let s=0;k.forEach((w,i)=>{let v=(POS[w]||0)-(NEG[w]||0);if(v&&k.slice(Math.max(0,i-2),i).some(x=>NOT.has(x)))v*=-.8;s+=v});return Math.tanh(s/1.5)};
 const nscore=I=>{let a=0,b=0;I.news.forEach(it=>{const age=Math.max(0,S.t-it.ts);if(age>48*3600)return;const w=Math.pow(.5,age/HL)*(it.m?.35:1);a+=w*it.s;b+=w});return Math.max(-1,Math.min(1,a/(b+.5)))};
 const on=()=>$("newson").checked, ns=I=>on()?nscore(I):0;
-const openN=()=>S.I.reduce((s,i)=>s+Object.keys(i.poz).length,0);
-const equity=()=>S.bal+S.I.reduce((a,i)=>a+(i.pos?i.pos.dir*(i.price-i.pos.entry)*i.pos.units:0),0);
+const openN=()=>S.I.filter(i=>i.pos).length;
+const equity=()=>S.bal+S.I.reduce((a,i)=>a+(i.pos?(i.price-i.pos.entry)*i.pos.units:0),0);
 function init(){
  S={bal:START,peak:START,dd:0,n:0,w:0,l:0,eq:[START],t:0,feed:[],I:U.map(mkInst)};
  for(let i=0;i<2400;i++)bar(true);
- S.I.forEach(i=>{i.open0=i.price;Object.values(i.tf).forEach(t=>t.fresh=false)});
+ S.I.forEach(i=>{i.open0=i.price;i.tf["15dk"].fresh=false});
  S.eq=[START];S.feed=[];S.I.forEach(i=>{i.mk=[];i.news=[]});if(LIVE)setTimeout(pollNews,0);
  $("log").innerHTML='<div class="note" style="padding:8px 0">Başlat’a bas.</div>';render()}
 function simNews(I){if(LIVE||Math.random()>=.02)return false;const r=Math.random(),[sg,pool]=r<.35?[1,TP]:r<.7?[-1,TN]:[0,TU];
@@ -238,54 +238,55 @@ function simNews(I){if(LIVE||Math.random()>=.02)return false;const r=Math.random
  I.shock=sg;S.feed.push({sym:I.sym,...it});if(S.feed.length>40)S.feed.shift();
  if(Math.abs(it.s)>=.3)log("HABER",I.sym,it.s.toFixed(2),it.title,it.s>0?"up":"dn");return true}
 function takeShock(I){let sg=I.shock;I.shock=0;if(!sg)return 0;if(Math.random()<.3)sg=-sg;if(Math.random()<.5)I.reg=sg;return sg*(.004+Math.random()*.008)*I.vol/.006}
-const sig=(I,c,t3)=>c>t3&&t3>I.em21?1:c<t3&&t3<I.em21?-1:0;
-const rgc=I=>I.d1.long?'<span class="up">G▲</span>':'<span class="dn">G▼</span> <span class="'+(I.h1.long?"up":"dn")+'">1S</span> <span class="'+(I.h2.long?"up":"dn")+'">2S</span>';
-const rgTag=I=>I.d1.long?'<span class="tag up">GÜNLÜK AL</span>':'<span class="tag dn">GÜNLÜK SAT</span><span class="tag '+(I.h1.long?"up":"dn")+'">1S</span><span class="tag '+(I.h2.long?"up":"dn")+'">2S</span>';
+const htfReady=I=>I.d1.long&&I.d1.c>I.d1.em&&I.h2.long&&I.h2.c>I.h2.em&&I.h1.long&&I.h1.c>I.h1.em;
+const rgc=I=>'<span class="'+(I.d1.long?"up":"dn")+'">G'+(I.d1.long?"▲":"▼")+'</span> <span class="'+(I.h2.long?"up":"dn")+'">2S'+(I.h2.long?"▲":"▼")+'</span> <span class="'+(I.h1.long?"up":"dn")+'">1S'+(I.h1.long?"▲":"▼")+'</span>';
+const rgTag=I=>'<span class="tag '+(I.d1.long?"up":"dn")+'">G</span><span class="tag '+(I.h2.long?"up":"dn")+'">2S</span><span class="tag '+(I.h1.long?"up":"dn")+'">1S</span>';
 function mkTF(p,v,m){return{m,e:Array(6).fill(p),em:p,t3:p,c:p,atr:p*v*Math.sqrt(m),hi:null,lo:null,up:0,dn:0,state:0,fresh:false,slope:0,get long(){return this.state===1}}}
 function tfClose(t,c,per,b,N){
  const tr=Math.max(t.hi-t.lo,Math.abs(t.hi-t.c),Math.abs(t.lo-t.c));t.atr+=(tr-t.atr)/14;t.hi=t.lo=null;
  let x=c;for(let i=0;i<6;i++){t.e[i]=ema(t.e[i],x,per);x=t.e[i]}
- const k=[-(b**3),3*b*b+3*b**3,-6*b*b-3*b-3*b**3,1+3*b+b**3+3*b*b],prev=t.t3;
- t.t3=k[0]*t.e[5]+k[1]*t.e[4]+k[2]*t.e[3]+k[3]*t.e[2];t.em=ema(t.em,c,21);t.c=c;t.slope=Math.abs(t.t3-prev)/(t.atr||1);
+ const b2=b*b,b3=b2*b,prev=t.t3;
+ t.t3=-b3*t.e[5]+(3*b2+3*b3)*t.e[4]+(-6*b2-3*b-3*b3)*t.e[3]+(1+3*b+b3+3*b2)*t.e[2];
+ t.em=ema(t.em,c,21);t.c=c;t.slope=Math.abs(t.t3-prev)/(t.atr||1);
  t.up=c>t.t3?t.up+1:0;t.dn=c<t.t3?t.dn+1:0;
  if(t.up>=N&&t.state!==1){t.state=1;t.fresh=true}else if(t.dn>=N&&t.state!==-1){t.state=-1;t.fresh=false}}
 function mkInst(u){const p=u[3],tf={"15dk":mkTF(p,u[4],1),"1S":mkTF(p,u[4],4),"2S":mkTF(p,u[4],8),"G":mkTF(p,u[4],96)};
- return{sym:u[0],g:u[1],name:u[2],price:p,open0:p,vol:u[4],reg:0,em21:p,bull:0,k:0,tf,d1:tf.G,h1:tf["1S"],h2:tf["2S"],poz:{},px:[],t3:[],em:[],mk:[],news:[],shock:0,t3v:p,
-  get pos(){const a=Object.values(this.poz);if(!a.length)return null;const u=a.reduce((s,q)=>s+q.units,0);
-   return{dir:1,units:u,entry:a.reduce((s,q)=>s+q.entry*q.units,0)/u,stop:Math.max(...a.map(q=>q.stop))}}}}
+ return{sym:u[0],g:u[1],name:u[2],price:p,open0:p,vol:u[4],reg:0,em21:p,bull:0,k:0,tf,d1:tf.G,h1:tf["1S"],h2:tf["2S"],pos:null,px:[],t3:[],em:[],mk:[],news:[],shock:0,t3v:p}}
 function stepI(I,warm){
- const m=MK[$("mkt").value],per=+$("per").value||3,b=+$("fac").value||.7,N=+$("conf").value||3,sh=takeShock(I);
+ const m=MK[$("mkt").value],per=+$("per").value||7,b=+$("fac").value||.7,N=+$("conf").value||3,sh=takeShock(I);
  if(Math.random()<m.sw)I.reg=pick([-1,0,1,1,-1]);
  const pv=I.price,c=I.price=Math.max(pv*.2,pv*(1+I.reg*m.mu*I.vol/.006+(Math.random()-.5)*2*I.vol+sh));
- const hi=Math.max(pv,c)*(1+Math.random()*I.vol*.5),lo=Math.min(pv,c)*(1-Math.random()*I.vol*.5),hn=simNews(I),closed=[];
+ const hi=Math.max(pv,c)*(1+Math.random()*I.vol*.5),lo=Math.min(pv,c)*(1-Math.random()*I.vol*.5),hn=simNews(I);
  I.k++;
- for(const[name,t]of Object.entries(I.tf)){t.hi=t.hi===null?hi:Math.max(t.hi,hi);t.lo=t.lo===null?lo:Math.min(t.lo,lo);if(I.k%t.m===0){tfClose(t,c,per,b,N);closed.push(name)}}
+ for(const t of Object.values(I.tf)){t.hi=t.hi===null?hi:Math.max(t.hi,hi);t.lo=t.lo===null?lo:Math.min(t.lo,lo);if(I.k%t.m===0)tfClose(t,c,per,b,N)}
  const f=I.tf["15dk"];I.bull=c>f.em?f.up:0;I.em21=f.em;I.t3v=f.t3;
  I.px.push(c);I.t3.push(f.t3);I.em.push(f.em);
  if(I.px.length>80){I.px.shift();I.t3.shift();I.em.shift();I.mk.forEach(q=>q.i--);I.mk=I.mk.filter(q=>q.i>=0)}
  if(hn)I.mk.push({i:I.px.length-1,d:0});
- if(!warm)trade(I,closed)}
+ if(!warm)trade(I)}
 function bar(warm){S.t+=STEP;const o=[...S.I].sort(()=>Math.random()-.5);o.forEach(I=>stepI(I,warm));
  if(warm)return;const e=equity();S.eq.push(e);S.peak=Math.max(S.peak,e);S.dd=Math.max(S.dd,(S.peak-e)/S.peak);
  if(S.eq.length>400)S.eq.shift();render();if(S.bal<START*.05){stop();log("DUR","","","","bakiye %95 eridi","dn")}}
-function sell(I,name,why,part){const p=I.poz[name],qty=part===undefined?p.units:Math.min(part,p.units),f=I.price*(1-Math.random()*I.vol*.7);
+function sell(I,why,part){const p=I.pos,qty=part===undefined?p.units:Math.min(part,p.units),f=I.price*(1-Math.random()*I.vol*.7);
  const pnl=(f-p.entry)*qty-(p.entry+f)*qty*FEE[I.g];S.bal+=pnl;p.pnl+=pnl;p.units-=qty;
- if(p.units<=p.units0*1e-9){S.n++;p.pnl>0?S.w++:S.l++;delete I.poz[name]}
- I.mk.push({i:I.px.length-1,d:-1});log("SAT",I.sym,$f(pnl),"["+name+"] "+why+" @ "+fp(f),pnl>0?"up":"dn")}
-function trade(I,closed){
- const c=I.price,d=I.tf.G,n=ns(I),stp=+$("nstop").value||.5,maxp=+$("maxp").value;
- for(const name of Object.keys(I.poz)){const p=I.poz[name],t=I.tf[name],cl=closed.includes(name);
-  const why=c<=p.stop?"ATR stop":cl&&t.c<t.em?"EMA21 altı kapanış":d.c<d.em?"günlük EMA21 altı kapanış":cl&&t.state===-1?"T3 SAT":on()&&n<-stp?"haber stopu":"";
-  if(why){sell(I,name,why);continue}
-  while(I.poz[name]&&c>=p.tp[p.hit]){p.hit++;sell(I,name,"TP"+p.hit,p.hit===3?undefined:p.units0*.33);if(p.hit===3)break}}
- for(const name of closed){const t=I.tf[name];
-  if(!(t.fresh&&!I.poz[name]&&inUniv(I)&&t.c>t.em&&d.c>d.em)||(on()&&n<-.2))continue;
-  const cap=Math.ceil(maxp/Math.max(1,univ.size)),grp=S.I.filter(x=>x.g===I.g).reduce((s,x)=>s+Object.keys(x.poz).length,0);
-  if(openN()>=maxp||grp>=cap)continue;
-  const fill=c*(1+Math.random()*I.vol*.7),sd=t.atr*1.5,units=Math.min(S.bal*(+$("risk").value/100)/sd,S.bal*LEV/maxp/c),mult=1+Math.min(t.slope,.5);
-  const tp=[1.5,3,4.5].map(x=>fill+t.atr*x*mult);
-  I.poz[name]={entry:fill,units,units0:units,stop:fill-sd,pnl:0,hit:0,tp};t.fresh=false;I.mk.push({i:I.px.length-1,d:1});
-  log("AL",I.sym,"$"+(units*fill).toFixed(0),"["+name+"] T3 onaylı @ "+fp(fill)+" · stop "+fp(fill-sd)+" · TP "+tp.map(fp).join(" / "),"up")}}
+ if(p.units<=p.units0*1e-9){S.n++;p.pnl>0?S.w++:S.l++;I.pos=null;I.tf["15dk"].fresh=false}
+ I.mk.push({i:I.px.length-1,d:-1});log("SAT",I.sym,$f(pnl),"[15dk] "+why+" @ "+fp(f),pnl>0?"up":"dn")}
+function trade(I){
+ const c=I.price,f=I.tf["15dk"],d=I.d1,n=ns(I),stp=+$("nstop").value||.5,maxp=+$("maxp").value;
+ if(I.pos){const p=I.pos;
+  const why=c<=p.stop?"ATR stop":f.c<f.em?"15dk EMA21 altı kapanış":d.c<d.em?"günlük EMA21 altı kapanış":f.state===-1?"15dk T3 SAT":on()&&n<-stp?"haber stopu":"";
+  if(why){sell(I,why);return}
+  while(I.pos&&c>=p.tp[p.hit]){p.hit++;sell(I,"TP"+p.hit,p.hit===3?undefined:p.units0*.33);if(p.hit===3)return}
+  return}
+ // Önce büyük zaman dilimleri (G, 2S, 1S) kontrol edilir; yalnızca hepsi AL iken 15 dk girişi yapılır.
+ if(!inUniv(I)||!htfReady(I))return;
+ if(!(f.fresh&&f.state===1&&f.c>f.em)||(on()&&n<-.2))return;
+ const cap=Math.ceil(maxp/Math.max(1,univ.size)),grp=S.I.filter(x=>x.pos&&x.g===I.g).length;
+ if(openN()>=maxp||grp>=cap)return;
+ const fill=c*(1+Math.random()*I.vol*.7),sd=f.atr*1.5,units=Math.min(S.bal*(+$("risk").value/100)/sd,S.bal*LEV/maxp/c),mult=1+Math.min(f.slope,.5);
+ const tp=[1.5,3,4.5].map(x=>fill+f.atr*x*mult);
+ I.pos={entry:fill,units,units0:units,stop:fill-sd,pnl:0,hit:0,tp};f.fresh=false;I.mk.push({i:I.px.length-1,d:1});
+ log("AL",I.sym,"$"+(units*fill).toFixed(0),"[15dk] G/2S/1S + 15dk T3 AL @ "+fp(fill)+" · stop "+fp(fill-sd)+" · TP "+tp.map(fp).join(" / "),"up")}
 function log(tag,sym,v,why,c){if((tag==="AL"||tag==="SAT")&&$("follow").checked){sel=sym;S.last={tag,sym}}
  const d=document.createElement("div");d.className="row";
  d.innerHTML=`<i class="mono">#${S.t/STEP}</i><span><span class="tag ${c||""}">${tag}</span><b>${esc(sym)}</b></span><b class="${c||""} mono">${esc(v)}</b><div class="r">${esc(why)}</div>`;
@@ -301,17 +302,17 @@ function render(){
  const e=S.eq.slice(-200),a=Math.min(...e,START),z=Math.max(...e,START),g=(z-a)||1,y0=(76-((START-a)/g)*72).toFixed(1);
  $("eq").innerHTML=`<line x1="0" x2="300" y1="${y0}" y2="${y0}" stroke="var(--line)" stroke-dasharray="3 3"/>`+line(e,a,g,80,pc>=0?"var(--up)":"var(--dn)",2);
  const held=S.I.filter(i=>i.pos);
- $("open").innerHTML=held.map(i=>{const p=i.pos,pl=p.dir*(i.price-p.entry)*p.units;return`<div class="pl"><span><b>${i.sym}</b> <span class="tag ${p.dir>0?"up":"dn"}">${p.dir>0?"LONG":"SHORT"}</span><span class="g">${fp(p.entry)} → ${fp(i.price)} · stop ${fp(p.stop)}</span></span><b class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</b></div>`}).join("")||'<div class="note">Henüz yok.</div>';
+ $("open").innerHTML=held.map(i=>{const p=i.pos,pl=(i.price-p.entry)*p.units,tp=p.tp[p.hit]||p.tp[2];return`<div class="pl"><span><b>${i.sym}</b> <span class="tag up">15dk${p.hit?" · TP"+p.hit:""}</span><span class="g">${fp(p.entry)} → ${fp(i.price)} · stop ${fp(p.stop)} · TP${Math.min(p.hit+1,3)} ${fp(tp)}</span></span><b class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</b></div>`}).join("")||'<div class="note">Henüz yok.</div>';
  $("tabs").innerHTML=TABS.map(t=>`<button class="${t===tab?"on":""}" data-t="${t}">${t}${t==="Açık"?" ("+held.length+")":""}</button>`).join("");
  const q=($("q")?$("q").value:"").trim().toLowerCase();
  const rows=S.I.filter(i=>(tab==="Hepsi"||(tab==="Açık"?i.pos:i.g===tab))&&(!q||i.sym.toLowerCase().includes(q)||i.name.toLowerCase().includes(q)||i.g.toLowerCase().includes(q)));
  if($("lcnt"))$("lcnt").textContent=rows.length+" / "+S.I.length;
  $("tb").innerHTML=rows.map(i=>{const N=+$("conf").value||3,ch=(i.price/i.open0-1)*100,n=nscore(i),up=i.bull>=N,dn=i.price<i.em21,tx=up?"▲✓":i.bull>0?"△"+i.bull+"/"+N:dn?"▼":"•";
-  return`<tr class="r ${i.sym===sel?"sel":""} ${i.pos?"held":""} ${inUniv(i)?"":"off"}" data-s="${i.sym}"><td><b>${i.sym}</b><span class="g">${i.name} · ${i.g}</span></td><td class="mono">${fp(i.price)}</td><td class="mono ${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td class="${up?"up":dn?"dn":""}">${tx}</td><td>${rgc(i)}</td><td class="mono ${n>.15?"up":n<-.15?"dn":""}">${n>=0?"+":""}${n.toFixed(2)}</td><td>${i.pos?`<span class="tag ${i.pos.dir>0?"up":"dn"}">${i.pos.dir>0?"L":"S"}</span>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="7" class="note">Eşleşen enstrüman yok.</td></tr>';
- const I=S.I.find(i=>i.sym===sel),all=[...I.px,...I.t3,...I.em,...(I.pos?[I.pos.entry,I.pos.stop]:[])],mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1;
- $("ct").innerHTML=I.sym+" · "+I.name+" · "+I.g+" "+rgTag(I)+" "+(I.pos?'<span class="tag up">POZİSYON AÇIK</span>':S.last&&S.last.sym===I.sym?'<span class="tag dn">SON İŞLEM: '+S.last.tag+'</span>':"");
+  return`<tr class="r ${i.sym===sel?"sel":""} ${i.pos?"held":""} ${inUniv(i)?"":"off"}" data-s="${i.sym}"><td><b>${i.sym}</b><span class="g">${i.name} · ${i.g}</span></td><td class="mono">${fp(i.price)}</td><td class="mono ${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td class="${up?"up":dn?"dn":""}">${tx}</td><td>${rgc(i)}</td><td class="mono ${n>.15?"up":n<-.15?"dn":""}">${n>=0?"+":""}${n.toFixed(2)}</td><td>${i.pos?'<span class="tag up">L</span>':"—"}</td></tr>`}).join("")||'<tr><td colspan="7" class="note">Eşleşen enstrüman yok.</td></tr>';
+ const I=S.I.find(i=>i.sym===sel),all=[...I.px,...I.t3,...I.em,...(I.pos?[I.pos.entry,I.pos.stop,...I.pos.tp]:[])],mn=Math.min(...all),mx=Math.max(...all),rg=(mx-mn)||1;
+ $("ct").innerHTML=I.sym+" · "+I.name+" · "+I.g+" "+rgTag(I)+" "+(I.pos?'<span class="tag up">15dk AÇIK</span>':S.last&&S.last.sym===I.sym?'<span class="tag dn">SON İŞLEM: '+S.last.tag+'</span>':"");
  const mk=I.mk.map(m=>{const x=m.i/(I.px.length-1||1)*300,y=146-((I.px[m.i]-mn)/rg)*142;return m.d===0?`<text x="${x}" y="10" font-size="9" text-anchor="middle" fill="var(--acc)">◆</text>`:`<text x="${x}" y="${y+(m.d>0?10:-4)}" font-size="9" text-anchor="middle" fill="${m.d>0?"var(--up)":"var(--dn)"}">${m.d>0?"▲":"▼"}</text>`}).join("");
- const yy=v=>(146-((v-mn)/rg)*142).toFixed(1),hl=I.pos?`<line x1="0" x2="300" y1="${yy(I.pos.entry)}" y2="${yy(I.pos.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${yy(I.pos.stop)}" y2="${yy(I.pos.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`:"";
+ const yy=v=>(146-((v-mn)/rg)*142).toFixed(1),hl=I.pos?`<line x1="0" x2="300" y1="${yy(I.pos.entry)}" y2="${yy(I.pos.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${yy(I.pos.stop)}" y2="${yy(I.pos.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`+I.pos.tp.map((v,j)=>`<line x1="0" x2="300" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--up)" stroke-opacity="${j<I.pos.hit?.25:.55}" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join(""):"";
  $("px").innerHTML=hl+line(I.px,mn,rg,150,"var(--ink)",1)+line(I.em,mn,rg,150,"var(--blue)",1.5)+line(I.t3,mn,rg,150,"var(--acc)",2)+mk;
  $("minis").innerHTML=held.map(mini).join("")||'<div class="note" style="grid-column:1/3">Açık pozisyon yok. Onaylı alım açılınca grafiği burada belirir.</div>';
  $("univ").textContent="Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri");
@@ -320,7 +321,7 @@ function render(){
  $("nstate").textContent=(on()?"ajan açık":"ajan kapalı")+" · "+(LIVE?"ANLIK HABER":"simüle");$("lstat").textContent=LMSG;
  $("nlist").innerHTML=S.feed.slice(-20).reverse().map(i=>{const t=esc(i.title),lk=(i.url&&/^https?:\/\//.test(i.url))?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${t}</a>`:t;return`<li><b class="mono ${i.s>.15?"up":i.s<-.15?"dn":""}">${i.s>.15?"▲":i.s<-.15?"▼":"•"} ${i.s>=0?"+":""}${i.s.toFixed(2)}</b><span><b>${esc(i.sym)}</b> ${lk}${i.src?` <span class="note">[${esc(i.src)}]</span>`:""}</span></li>`}).join("")||'<li class="note">Henüz haber yok.</li>'}
 function mini(I){const px=I.px.slice(-60),t3=I.t3.slice(-60),em=I.em.slice(-60),p=I.pos,all=[...px,...t3,...em,p.entry,p.stop],
- mn=Math.min(...all),rg=(Math.max(...all)-mn)||1,y=v=>(52-((v-mn)/rg)*48).toFixed(1),pl=p.dir*(I.price-p.entry)*p.units;
+ mn=Math.min(...all),rg=(Math.max(...all)-mn)||1,y=v=>(52-((v-mn)/rg)*48).toFixed(1),pl=(I.price-p.entry)*p.units;
  return`<div class="mc ${I.sym===sel?"on":""}" data-s="${I.sym}"><div class="mh"><b>${I.sym}</b><span class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</span></div><svg viewBox="0 0 300 56" preserveAspectRatio="none" style="height:56px"><line x1="0" x2="300" y1="${y(p.entry)}" y2="${y(p.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="${y(p.stop)}" y2="${y(p.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>${line(px,mn,rg,56,"var(--ink)",1)}${line(em,mn,rg,56,"var(--blue)",1.2)}${line(t3,mn,rg,56,"var(--acc)",1.8)}</svg></div>`}
 function pat(I){if(I.pat)return I.pat;const k=new Set([I.name.toLowerCase()]),t=I.sym.replace(/-USD$/,"").toLowerCase();if(t.length>=3&&/^[a-z0-9]+$/.test(t))k.add(t);
  return I.pat=new RegExp("(^|[^\\p{L}\\p{N}_])(?:"+[...k].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")([^\\p{L}\\p{N}_]|$)","u")}
@@ -394,7 +395,7 @@ async function pollNews(force){
   if(parts.length)LMSG=parts.join(" · ")+" · "+new Date().toLocaleTimeString("tr-TR");
   else if(!LIVE)LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor.";
   render()}finally{POLLING=false}}
-const CFG_KEY="mtab_settings_v1-t3";
+const CFG_KEY="mtab_settings_v2-t3-7";
 const CFG_VALS=["risk","maxp","per","fac","conf","mkt","spd","nstop"];
 const CFG_CHK=["newson","live","follow"];
 function saveCfg(){try{const c={univ:[...univ]};CFG_VALS.forEach(k=>c[k]=$(k).value);CFG_CHK.forEach(k=>c[k]=$(k).checked);localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch{}}

@@ -10,16 +10,17 @@ Dosyalar (aynı klasörde)
   blackhole.gif     (isteğe bağlı) sol paneldeki animasyonlu kara delik
   news_server.py    (isteğe bağlı) varsa canlı haber kanalları kullanılır, yoksa simüle haber
 
-Strateji (dosyanın sonundaki T3 MOTORU; 15dk, 1S, 2S, G ayrı ayrı pozisyon açar)
-  AL    : T3(3, 0.7) üstünde 3 kapanış + kendi EMA21 üstü + günlük kapanış > günlük EMA21
-  SAT   : kendi/günlük EMA21 altı kapanış, ATR x1.5 stop, 3 kapanış T3 altı, haber stopu
-  Hedef : ATR x1.5 / x3 / x4.5 -> %33 / %33 / kalan %34
+Strateji (yalnızca 15dk'da tek pozisyon açılır)
+  Giriş : Önce büyük zaman dilimleri (G, 2S, 1S) kontrol edilir; üçü de
+          T3(7, 0.7) AL konumunda ve kendi EMA21 üstündeyken, 15dk'da 3 kapanış
+          T3 üstü + EMA21 üstü oluşunca pozisyon açılır.
+  Çıkış : 15dk/günlük EMA21 altı kapanış, ATR x1.5 stop, 15dk T3 SAT, haber stopu.
+  Hedef : ATR x1.5 / x3 / x4.5 -> %33 / %33 / kalan %34.
   Haber : olumsuz haber girişi veto eder; haber tek başına işlem açmaz.
 Yalnız alış yönlüdür. Fiyatlar simülasyondur. Yatırım tavsiyesi değildir.
 """
 import argparse
 import datetime as dt
-import math
 import os
 import random
 import re
@@ -220,50 +221,69 @@ def hscore(title):
     return tanh(s / 1.5)
 
 
+TFS = {"15dk": 1, "1S": 4, "2S": 8, "G": 96}
+
+
 class Params:
     def __init__(self):
-        self.per, self.fac, self.conf, self.eexit = 8, 0.7, 3, 1
+        self.per, self.fac, self.conf = 7, 0.7, 3
         self.risk, self.maxp, self.mkt = 0.5, 6, "Karışık"
-        self.nthr, self.nstop = 0.6, 0.5
-        self.newson = self.newsent = self.mtf = True
+        self.nstop = 0.5
+        self.newson = True
         self.univ = {"Kripto", "Nasdaq/ABD", "Emtia"}
 
 
-class TF:
-    """Bir zaman dilimi (1S, 2S, G) için T3 + EMA21 durum makinesi."""
-    def __init__(s, p):
-        s.e, s.em, s.t3 = [p] * 6, p, p
-        s.bull = s.bT3 = s.bE = 0
-        s.long = False
+class T3TF:
+    """Bir zaman dilimi (15dk, 1S, 2S, G) için T3 + EMA21 + ATR durum makinesi."""
+    def __init__(s, p, vol, m):
+        s.m = m
+        s.e, s.t3, s.em, s.c = [p] * 6, p, p, p
+        s.atr = p * vol * m ** .5
+        s.hi = s.lo = None
+        s.up = s.dn = s.state = 0
+        s.fresh, s.slope = False, 0.0
 
-    def update(s, c, per, b, N, xe):
-        x, e = c, s.e
+    @property
+    def long(s):
+        return s.state == 1
+
+    def add(s, h, l):
+        s.hi = h if s.hi is None else max(s.hi, h)
+        s.lo = l if s.lo is None else min(s.lo, l)
+
+    def close_bar(s, c, per, b, N):
+        tr = max(s.hi - s.lo, abs(s.hi - s.c), abs(s.lo - s.c))
+        s.atr += (tr - s.atr) / 14
+        s.hi = s.lo = None
+        e = s.e
+        x = c
         for i in range(6):
             e[i] = ema(e[i], x, per)
             x = e[i]
-        k = t3coef(b)
-        s.t3 = k[0] * e[5] + k[1] * e[4] + k[2] * e[3] + k[3] * e[2]
+        k0, k1, k2, k3 = t3coef(b)
+        prev = s.t3
+        s.t3 = k0 * e[5] + k1 * e[4] + k2 * e[3] + k3 * e[2]
         s.em = ema(s.em, c, 21)
-        s.bull = s.bull + 1 if (c > s.t3 and c > s.em) else 0
-        s.bT3 = s.bT3 + 1 if c < s.t3 else 0
-        s.bE = s.bE + 1 if c < s.em else 0
-        if s.long:
-            if s.bE >= xe or s.bT3 >= N:
-                s.long = False
-        elif s.bull >= N:
-            s.long = True
+        s.c = c
+        s.slope = abs(s.t3 - prev) / s.atr if s.atr else 0.0
+        s.up = s.up + 1 if c > s.t3 else 0
+        s.dn = s.dn + 1 if c < s.t3 else 0
+        if s.up >= N and s.state != 1:
+            s.state, s.fresh = 1, True
+        elif s.dn >= N and s.state != -1:
+            s.state, s.fresh = -1, False
 
 
 class Inst:
     def __init__(s, u):
         s.sym, s.g, s.name, s.price, s.vol = u[0], u[1], u[2], u[3], u[4]
         p = u[3]
-        s.open0, s.reg, s.e, s.em21 = p, 0, [p] * 6, p
-        s.atr, s.bull, s.bT3, s.bE, s.k = p * s.vol * .5, 0, 0, 0, 0
-        s.wait = s.nwait = False
-        s.d1, s.h1, s.h2 = TF(p), TF(p), TF(p)
+        s.open0, s.reg, s.em21, s.t3v = p, 0, p, p
+        s.bull = s.k = 0
+        s.tf = {k: T3TF(p, s.vol, m) for k, m in TFS.items()}
+        s.d1, s.h1, s.h2 = s.tf["G"], s.tf["1S"], s.tf["2S"]
         s.px, s.t3, s.em, s.mk = [], [], [], []
-        s.news, s.shock, s.veto, s.limit, s.pos, s.t3v = [], 0, 0, 0, None, p
+        s.news, s.shock, s.pos = [], 0, None
         kws = {u[2].lower()}
         tk = re.sub(r"-usd$", "", u[0].lower())
         if len(tk) >= 3 and tk.isalnum():
@@ -320,13 +340,11 @@ class Sim:
             self.last_trade = sym
         del self.logs[:-400]
 
-    def regime(self, I):
-        if not self.p.mtf:
-            return True, "filtre kapalı"
-        if I.d1.long:
-            return True, "G al → 15dk"
-        return (I.h1.long and I.h2.long,
-                "G sat · 1S " + ("al" if I.h1.long else "sat") + " · 2S " + ("al" if I.h2.long else "sat"))
+    @staticmethod
+    def htf_ready(I):
+        return (I.d1.long and I.d1.c > I.d1.em
+                and I.h2.long and I.h2.c > I.h2.em
+                and I.h1.long and I.h1.c > I.h1.em)
 
     # ---------------- haber
     def sim_news(self, I):
@@ -392,50 +410,31 @@ class Sim:
     def step_inst(self, I, warm):
         P = self.p
         mu, sw = MK[P.mkt]
-        per, b = P.per, P.fac
         sh = self.take_shock(I)
         if random.random() < sw:
             I.reg = random.choice((-1, 0, 1, 1, -1))
         pv = I.price
-        I.price = max(pv * .2, pv * (1 + I.reg * mu * I.vol / .006 + (random.random() - .5) * 2 * I.vol + sh))
-        c = I.price
-        hn = self.sim_news(I)
-        I.atr = ema(I.atr, abs(c - pv) * 1.2, 14)
-        x, e = c, I.e
-        for i in range(6):
-            e[i] = ema(e[i], x, per)
-            x = e[i]
-        k = t3coef(b)
-        t3 = k[0] * e[5] + k[1] * e[4] + k[2] * e[3] + k[3] * e[2]
-        I.em21 = ema(I.em21, c, 21)
-        I.t3v = t3
-        bl = c > t3 and c > I.em21
-        I.bull = I.bull + 1 if bl else 0
-        I.bT3 = I.bT3 + 1 if c < t3 else 0
-        I.bE = I.bE + 1 if c < I.em21 else 0
-        if not bl:
-            I.wait = False
+        c = I.price = max(pv * .2, pv * (1 + I.reg * mu * I.vol / .006 + (random.random() - .5) * 2 * I.vol + sh))
+        hi = max(pv, c) * (1 + random.random() * I.vol * .5)
+        lo = min(pv, c) * (1 - random.random() * I.vol * .5)
+        news = self.sim_news(I)
         I.k += 1
-        N, xe = P.conf, P.eexit
-        if I.k % 4 == 0:
-            I.h1.update(c, per, b, N, xe)
-        if I.k % 8 == 0:
-            I.h2.update(c, per, b, N, xe)
-        if I.k % 96 == 0:
-            I.d1.update(c, per, b, N, xe)
+        for t in I.tf.values():
+            t.add(hi, lo)
+            if I.k % t.m == 0:
+                t.close_bar(c, P.per, P.fac, P.conf)
+        f = I.tf["15dk"]
+        I.bull, I.em21, I.t3v = (f.up if c > f.em else 0), f.em, f.t3
         I.px.append(c)
-        I.t3.append(t3)
-        I.em.append(I.em21)
+        I.t3.append(f.t3)
+        I.em.append(f.em)
         if len(I.px) > 80:
-            I.px.pop(0)
-            I.t3.pop(0)
-            I.em.pop(0)
-            I.mk = [[i - 1, d] for i, d in I.mk if i - 1 >= 0]
-        if hn:
+            del I.px[0], I.t3[0], I.em[0]
+            I.mk = [[i - 1, d] for i, d in I.mk if i >= 1]
+        if news:
             I.mk.append([len(I.px) - 1, 0])
-        if warm:
-            return
-        self.trade(I, c, t3)
+        if not warm:
+            self.trade(I)
 
     def bar(self, warm=False):
         self.t += STEP
@@ -456,78 +455,78 @@ class Sim:
             self.bar(True)
             if cb and k % 100 == 0:
                 cb(k / bars)
-        N = self.p.conf
         for i in self.I:
-            i.wait = i.bull >= N
+            i.tf["15dk"].fresh = False
             i.open0 = i.price
             i.news = []
             i.mk = []
         self.feed, self.logs, self.eq, self.log_total = [], [], [START], 0
 
-    # ---------------- işlem
-    def close(self, I, px, why):
+    # ---------------- işlem (yalnızca 15dk, önce G/2S/1S onayı)
+    def sell(self, I, why, part=None):
         p = I.pos
-        sl = random.random() * I.vol * .7
-        f = px * (1 - sl)
-        pnl = (f - p["entry"]) * p["units"] - (p["entry"] + f) * p["units"] * FEE[I.g]
+        qty = p["units"] if part is None else min(part, p["units"])
+        f = I.price * (1 - random.random() * I.vol * .7)
+        pnl = (f - p["entry"]) * qty - (p["entry"] + f) * qty * FEE[I.g]
         self.bal += pnl
-        self.n += 1
-        if pnl > 0:
-            self.w += 1
-        else:
-            self.l += 1
+        p["pnl"] += pnl
+        p["units"] -= qty
+        if p["units"] <= p["units0"] * 1e-9:
+            self.n += 1
+            if p["pnl"] > 0:
+                self.w += 1
+            else:
+                self.l += 1
+            I.pos = None
+            I.tf["15dk"].fresh = False
         I.mk.append([len(I.px) - 1, -1])
-        self.log("SAT", I.sym, money(pnl), f"{why} @ {fp(f)}", "up" if pnl > 0 else "dn")
-        I.pos, I.wait, I.nwait = None, True, True
+        self.log("SAT", I.sym, money(pnl), f"[15dk] {why} @ {fp(f)}", "up" if pnl > 0 else "dn")
 
-    def trade(self, I, c, t3):
-        P = self.p
-        N, n, xe = P.conf, self.ns(I), P.eexit
-        ok, rtxt = self.regime(I)
-        thr, stp = P.nthr, P.nstop
-        if not I.pos and not I.bull:
-            I.veto = I.limit = 0
-        if n < thr:
-            I.nwait = False
-        p = I.pos
-        if p:
+    def trade(self, I):
+        P, c, f, d = self.p, I.price, I.tf["15dk"], I.d1
+        n = self.ns(I)
+        if I.pos:
+            p = I.pos
+            why = None
             if c <= p["stop"]:
-                self.close(I, c, "stop")
-            elif I.bE >= xe:
-                self.close(I, c, "15dk fiyat EMA21 altına indi" + (f" ({xe} mum)" if xe > 1 else ""))
-            elif I.bT3 >= N:
-                self.close(I, c, f"{N} mum üst üste fiyat T3 altında")
-            elif not ok and not p["news"]:
-                self.close(I, c, "rejim SAT: " + rtxt)
-        if I.pos and self.on() and n < -stp:
-            self.close(I, c, f"haber stopu (skor {n:.2f})")
-        tech = ok and I.bull >= N and not I.wait
-        via = self.on() and P.newsent and n >= thr and I.bull >= 1 and not I.nwait
-        by_news = via and not tech
-        if I.pos is None and self.in_univ(I) and (tech or via):
-            if not by_news and self.on() and n < -.2:
-                if not I.veto:
-                    I.veto = 1
-                    self.log("HABER-VETO", I.sym, "", f"AL onaylı ama haber skoru {n:.2f}", "dn")
+                why = "ATR stop"
+            elif f.c < f.em:
+                why = "15dk EMA21 altı kapanış"
+            elif d.c < d.em:
+                why = "günlük EMA21 altı kapanış"
+            elif f.state == -1:
+                why = "15dk T3 SAT"
+            elif self.on() and n < -P.nstop:
+                why = "haber stopu"
+            if why:
+                self.sell(I, why)
                 return
-            cap = ceil(P.maxp / max(1, len(P.univ)))
-            if self.open_n() >= P.maxp or sum(1 for x in self.I if x.pos and x.g == I.g) >= cap:
-                if not I.limit:
-                    I.limit = 1
-                    self.log("LİMİT", I.sym, "", "pozisyon limiti dolu (toplam veya piyasa başına), AL bekliyor")
-                return
-            I.veto = I.limit = 0
-            risk = P.risk / 100
-            sl = random.random() * I.vol * .7
-            sd = max(I.atr * 2, c * I.vol * .4)
-            boost = 1.5 if (self.on() and n >= .4 and not by_news) else 1.0
-            units = min(self.bal * risk * boost / sd, self.bal * LEV / c)
-            f = c * (1 + sl)
-            I.pos = {"entry": f, "units": units, "stop": f - sd, "news": by_news}
-            I.mk.append([len(I.px) - 1, 1])
-            why = (f"HABER GİRİŞİ: skor {n:.2f} · fiyat T3 ve EMA21 üstünde" if by_news else
-                   f"{N} mum 15dk fiyat > T3 ve > EMA21 · {rtxt} · haber {n:.2f}" + (" ONAY x1.5" if boost > 1 else ""))
-            self.log("AL", I.sym, f"${units * f:,.0f}", f"{why} @ {fp(f)} · stop {fp(I.pos['stop'])}", "up")
+            while I.pos and c >= p["tp"][p["hit"]]:
+                p["hit"] += 1
+                part = None if p["hit"] == 3 else p["units0"] * .33
+                self.sell(I, f"TP{p['hit']}", part)
+                if p["hit"] == 3:
+                    return
+            return
+        # Önce büyük zaman dilimleri (G, 2S, 1S) kontrol edilir; yalnızca hepsi AL iken 15dk girişi yapılır.
+        if not self.in_univ(I) or not self.htf_ready(I):
+            return
+        if not (f.fresh and f.state == 1 and f.c > f.em) or (self.on() and n < -.2):
+            return
+        cap = ceil(P.maxp / max(1, len(P.univ)))
+        if self.open_n() >= P.maxp or sum(1 for x in self.I if x.pos and x.g == I.g) >= cap:
+            return
+        fill = c * (1 + random.random() * I.vol * .7)
+        sd = f.atr * 1.5
+        units = min(self.bal * P.risk / 100 / sd, self.bal * LEV / P.maxp / c)
+        mult = 1 + min(f.slope, .5)
+        tp = [fill + f.atr * x * mult for x in (1.5, 3.0, 4.5)]
+        I.pos = {"entry": fill, "units": units, "units0": units, "stop": fill - sd, "pnl": 0.0, "hit": 0, "tp": tp}
+        f.fresh = False
+        I.mk.append([len(I.px) - 1, 1])
+        tps = " / ".join(fp(x) for x in tp)
+        self.log("AL", I.sym, f"${units * fill:,.0f}",
+                 f"[15dk] G/2S/1S + 15dk T3 AL @ {fp(fill)} · stop {fp(fill - sd)} · TP {tps}", "up")
 
 
 # ======================================================================
@@ -538,10 +537,10 @@ def headless(bars):
     sim = Sim(P)
     t0 = time.time()
     sim.warm(2400)
-    print(f"Isınma {time.time() - t0:.1f} sn · {len(sim.I)} enstrüman · seçili piyasalar: {', '.join(sorted(P.univ))}")
+    print(f"Isınma {time.time() - t0:.1f} sn · {len(sim.I)} enstrüman · T3({P.per}, {P.fac}) · "
+          f"seçili piyasalar: {', '.join(sorted(P.univ))}")
     for _ in range(bars):
         sim.bar()
-    al = [l for l in sim.logs if l[1] == "AL"]
     print(f"{bars} mum sonra bakiye ${sim.equity():,.2f} ({(sim.equity() / START - 1) * 100:+.1f}%) · işlem {sim.n} · "
           f"kazanç {sim.w} · kayıp {sim.l} · maks. düşüş {sim.dd * 100:.1f}% · açık {sim.open_n()}")
     for l in sim.logs[-12:]:
@@ -594,24 +593,21 @@ if HAS_TK:
         # ---------- değişkenler
         def _vars(self):
             S = tk.StringVar
-            self.v_per, self.v_fac, self.v_conf = S(value="8"), S(value="0.7"), S(value="3")
-            self.v_eexit, self.v_risk, self.v_maxp = S(value="1"), S(value="0.5"), S(value="6")
-            self.v_nthr, self.v_nstop = S(value="0.6"), S(value="0.5")
+            self.v_per, self.v_fac, self.v_conf = S(value="7"), S(value="0.7"), S(value="3")
+            self.v_risk, self.v_maxp, self.v_nstop = S(value="0.5"), S(value="6"), S(value="0.5")
             self.v_mkt, self.v_spd = S(value="Karışık"), S(value="Normal")
             B = tk.BooleanVar
-            self.v_newson, self.v_newsent, self.v_mtf = B(value=True), B(value=True), B(value=True)
-            self.v_live, self.v_follow = B(value=True), B(value=True)
+            self.v_newson, self.v_live, self.v_follow = B(value=True), B(value=True), B(value=True)
             self.v_g = {g: B(value=g in self.P.univ) for g in GROUPS}
-            self.v_filter = S(value="Hepsi")
 
         def sync(self):
             P = self.P
-            P.per, P.fac = num(self.v_per, 8, 2, 50, int), num(self.v_fac, .7, .1, 1)
-            P.conf, P.eexit = num(self.v_conf, 3, 1, 10, int), (3 if self.v_eexit.get() == "3" else 1)
+            P.per, P.fac = num(self.v_per, 7, 2, 50, int), num(self.v_fac, .7, .1, 1)
+            P.conf = num(self.v_conf, 3, 1, 10, int)
             P.risk, P.maxp = num(self.v_risk, .5, .1, 5), num(self.v_maxp, 6, 1, 30, int)
-            P.nthr, P.nstop = num(self.v_nthr, .6, .3, 1), num(self.v_nstop, .5, .3, 1)
+            P.nstop = num(self.v_nstop, .5, .3, 1)
             P.mkt = self.v_mkt.get() if self.v_mkt.get() in MK else "Karışık"
-            P.newson, P.newsent, P.mtf = self.v_newson.get(), self.v_newsent.get(), self.v_mtf.get()
+            P.newson = self.v_newson.get()
 
         def _toggle_g(self, g):
             on = [k for k, v in self.v_g.items() if v.get()]
@@ -711,7 +707,6 @@ if HAS_TK:
                      ("Onay mum", ttk.Spinbox, dict(from_=1, to=10, textvariable=self.v_conf, width=6)),
                      ("Risk %", ttk.Spinbox, dict(from_=.1, to=5, increment=.1, textvariable=self.v_risk, width=6)),
                      ("Maks. pozisyon", ttk.Spinbox, dict(from_=1, to=30, textvariable=self.v_maxp, width=6)),
-                     ("Haber giriş ≥", ttk.Spinbox, dict(from_=.3, to=1, increment=.05, textvariable=self.v_nthr, width=6)),
                      ("Haber stop ≤ −", ttk.Spinbox, dict(from_=.3, to=1, increment=.05, textvariable=self.v_nstop, width=6)),
                      ("Piyasa rejimi", ttk.Combobox, dict(values=list(MK), textvariable=self.v_mkt, width=8)),
                      ("Hız", ttk.Combobox, dict(values=["Normal", "Hızlı", "Çok hızlı", "Maksimum"], textvariable=self.v_spd, width=8))]
@@ -920,13 +915,15 @@ if HAS_TK:
             cv = self.cv
             cv.delete("all")
             w, h = max(cv.winfo_width(), 300), 250
-            vals = I.px + I.t3 + I.em + ([I.pos["entry"], I.pos["stop"]] if I.pos else [])
+            vals = I.px + I.t3 + I.em + ([I.pos["entry"], I.pos["stop"]] + I.pos["tp"] if I.pos else [])
             lo, hi = min(vals), max(vals)
             rg = (hi - lo) or 1
             y = lambda v: h - 4 - (v - lo) / rg * (h - 8)
             if I.pos:
                 cv.create_line(0, y(I.pos["entry"]), w, y(I.pos["entry"]), fill=BLUE, dash=(4, 3))
                 cv.create_line(0, y(I.pos["stop"]), w, y(I.pos["stop"]), fill=DN, dash=(4, 3))
+                for v in I.pos["tp"]:
+                    cv.create_line(0, y(v), w, y(v), fill=UP, dash=(2, 3))
             self._poly(cv, I.px, lo, hi, 0, 0, w, h, INK, 1)
             self._poly(cv, I.em, lo, hi, 0, 0, w, h, BLUE, 2)
             self._poly(cv, I.t3, lo, hi, 0, 0, w, h, ACC, 2)
@@ -939,8 +936,8 @@ if HAS_TK:
                     else:
                         cv.create_text(x, y(I.px[i]) + (10 if d > 0 else -10), text="▲" if d > 0 else "▼",
                                        fill=UP if d > 0 else DN, font=(MONO, 9))
-            tag = "POZİSYON AÇIK" if I.pos else ""
-            rg_t = "G▲" if I.d1.long else f"G▼ 1S{'▲' if I.h1.long else '▼'} 2S{'▲' if I.h2.long else '▼'}"
+            tag = "15dk AÇIK" if I.pos else ""
+            rg_t = f"G{'▲' if I.d1.long else '▼'} 2S{'▲' if I.h2.long else '▼'} 1S{'▲' if I.h1.long else '▼'}"
             self.title_l.config(text=f"{I.sym} · {I.name} · {GROUPS.get(I.g, I.g)} · {rg_t} {tag}")
 
         def _draw_heat(self):
@@ -1039,7 +1036,7 @@ if HAS_TK:
                 n = s.nscore(i)
                 ch = (i.price / i.open0 - 1) * 100
                 trend = "▲✓" if i.bull >= N else f"△{i.bull}/{N}" if i.bull > 0 else "▼" if i.price < i.em21 else "•"
-                rg = "G▲" if i.d1.long else f"G▼ 1S{'▲' if i.h1.long else '▼'} 2S{'▲' if i.h2.long else '▼'}"
+                rg = f"G{'▲' if i.d1.long else '▼'} 2S{'▲' if i.h2.long else '▼'} 1S{'▲' if i.h1.long else '▼'}"
                 tags = ("held",) if i.pos else ("off",) if i.g not in self.P.univ else ()
                 self.tree.item(i.sym, values=(i.sym, GROUPS.get(i.g, i.g), fp(i.price), f"{ch:+.1f}%", trend, rg,
                                               f"{n:+.2f}", "L" if i.pos else "—"), tags=tags)
@@ -1047,9 +1044,10 @@ if HAS_TK:
             self.pt.delete(*self.pt.get_children())
             for i in s.I:
                 if i.pos:
-                    pl = (i.price - i.pos["entry"]) * i.pos["units"]
-                    self.pt.insert("", "end", values=(i.sym, fp(i.pos["entry"]), fp(i.price), money(pl),
-                                                      "haber" if i.pos["news"] else "teknik"),
+                    p = i.pos
+                    pl = (i.price - p["entry"]) * p["units"]
+                    src = f"15dk TP{p['hit']}" if p["hit"] else "15dk"
+                    self.pt.insert("", "end", values=(i.sym, fp(p["entry"]), fp(i.price), money(pl), src),
                                    tags=("up" if pl >= 0 else "dn",))
             # haber
             self.newsl.config(text=self.news_msg or ("simüle haber" if not s.live else ""))
@@ -1087,194 +1085,5 @@ def main():
     App().mainloop()
 
 
-# ===== T3 MOTORU =====
-import random
-from math import ceil
-base = sys.modules[__name__]
-
-TFS = {"15dk": 1, "1S": 4, "2S": 8, "G": 96}
-
-
-class T3TF:
-    def __init__(s, p, vol, m):
-        s.m = m
-        s.e, s.t3, s.em, s.c = [p] * 6, p, p, p
-        s.atr = p * vol * m ** .5
-        s.hi = s.lo = None
-        s.up = s.dn = s.state = 0
-        s.fresh, s.slope = False, 0.0
-
-    @property
-    def long(s):
-        return s.state == 1
-
-    def add(s, h, l):
-        s.hi = h if s.hi is None else max(s.hi, h)
-        s.lo = l if s.lo is None else min(s.lo, l)
-
-    def close_bar(s, c, per, b, N):
-        tr = max(s.hi - s.lo, abs(s.hi - s.c), abs(s.lo - s.c))
-        s.atr += (tr - s.atr) / 14
-        s.hi = s.lo = None
-        x = c
-        for i in range(6):
-            s.e[i] = base.ema(s.e[i], x, per)
-            x = s.e[i]
-        k, prev = base.t3coef(b), s.t3
-        s.t3 = sum(k[j] * s.e[5 - j] for j in range(4))
-        s.em = base.ema(s.em, c, 21)
-        s.c = c
-        s.slope = abs(s.t3 - prev) / s.atr if s.atr else 0
-        s.up = s.up + 1 if c > s.t3 else 0
-        s.dn = s.dn + 1 if c < s.t3 else 0
-        if s.up >= N and s.state != 1:
-            s.state, s.fresh = 1, True
-        elif s.dn >= N and s.state != -1:
-            s.state, s.fresh = -1, False
-
-
-class Inst(base.Inst):
-    def __init__(s, u):
-        s.poz = {}
-        super().__init__(u)
-        s.tf = {k: T3TF(s.price, s.vol, m) for k, m in TFS.items()}
-        s.h1, s.h2, s.d1 = s.tf["1S"], s.tf["2S"], s.tf["G"]
-
-    @property
-    def pos(s):  # arayüz için sembolün toplam pozisyonu
-        if not s.poz:
-            return None
-        u = sum(p["units"] for p in s.poz.values())
-        return {"units": u, "news": False,
-                "entry": sum(p["entry"] * p["units"] for p in s.poz.values()) / u,
-                "stop": max(p["stop"] for p in s.poz.values())}
-
-    @pos.setter
-    def pos(s, v):
-        pass
-
-
-class Params(base.Params):
-    def __init__(self):
-        super().__init__()
-        self.per = 3
-
-
-class Sim(base.Sim):
-    def open_n(self):
-        return sum(len(i.poz) for i in self.I)
-
-    def warm(self, bars=2400, cb=None):
-        super().warm(bars, cb)
-        for i in self.I:
-            for t in i.tf.values():
-                t.fresh = False
-
-    def step_inst(self, I, warm):
-        P = self.p
-        mu, sw = base.MK[P.mkt]
-        sh = self.take_shock(I)
-        if random.random() < sw:
-            I.reg = random.choice((-1, 0, 1, 1, -1))
-        pv = I.price
-        c = I.price = max(pv * .2, pv * (1 + I.reg * mu * I.vol / .006 + (random.random() - .5) * 2 * I.vol + sh))
-        hi = max(pv, c) * (1 + random.random() * I.vol * .5)
-        lo = min(pv, c) * (1 - random.random() * I.vol * .5)
-        news = self.sim_news(I)
-        I.k += 1
-        closed = []
-        for name, t in I.tf.items():
-            t.add(hi, lo)
-            if I.k % t.m == 0:
-                t.close_bar(c, P.per, P.fac, P.conf)
-                closed.append(name)
-        f = I.tf["15dk"]
-        I.bull, I.em21, I.t3v = (f.up if c > f.em else 0), f.em, f.t3
-        I.px.append(c)
-        I.t3.append(f.t3)
-        I.em.append(f.em)
-        if len(I.px) > 80:
-            del I.px[0], I.t3[0], I.em[0]
-            I.mk = [[i - 1, d] for i, d in I.mk if i >= 1]
-        if news:
-            I.mk.append([len(I.px) - 1, 0])
-        if not warm:
-            self.trade(I, closed)
-
-    def sell(self, I, name, why, part=None):
-        p = I.poz[name]
-        qty = p["units"] if part is None else min(part, p["units"])
-        f = I.price * (1 - random.random() * I.vol * .7)
-        pnl = (f - p["entry"]) * qty - (p["entry"] + f) * qty * base.FEE[I.g]
-        self.bal += pnl
-        p["pnl"] += pnl
-        p["units"] -= qty
-        if p["units"] <= p["units0"] * 1e-9:
-            self.n += 1
-            if p["pnl"] > 0:
-                self.w += 1
-            else:
-                self.l += 1
-            del I.poz[name]
-        I.mk.append([len(I.px) - 1, -1])
-        self.log("SAT", I.sym, base.money(pnl), f"[{name}] {why} @ {base.fp(f)}", "up" if pnl > 0 else "dn")
-
-    def trade(self, I, closed):
-        P, c, d = self.p, I.price, I.tf["G"]
-        n = self.ns(I)
-        for name in list(I.poz):
-            p, t = I.poz[name], I.tf[name]
-            why = None
-            if c <= p["stop"]:
-                why = "ATR stop"
-            elif name in closed and t.c < t.em:
-                why = "EMA21 altı kapanış"
-            elif d.c < d.em:
-                why = "günlük EMA21 altı kapanış"
-            elif name in closed and t.state == -1:
-                why = "T3 SAT"
-            elif self.on() and n < -P.nstop:
-                why = "haber stopu"
-            if why:
-                self.sell(I, name, why)
-                continue
-            while name in I.poz and c >= p["tp"][p["hit"]]:
-                p["hit"] += 1
-                part = None if p["hit"] == 3 else p["units0"] * .33
-                self.sell(I, name, f"TP{p['hit']}", part)
-                if p["hit"] == 3:
-                    break
-        for name in closed:
-            t = I.tf[name]
-            if not (t.fresh and t.state == 1 and name not in I.poz and self.in_univ(I)):
-                continue
-            if not (t.c > t.em and d.c > d.em) or (self.on() and n < -.2):
-                continue  # sinyal beklemede, şartlar sağlanırsa girilir
-            cap = ceil(P.maxp / max(1, len(P.univ)))
-            if self.open_n() >= P.maxp or sum(len(x.poz) for x in self.I if x.g == I.g) >= cap:
-                continue
-            fill = c * (1 + random.random() * I.vol * .7)
-            sd = t.atr * 1.5
-            units = min(self.bal * P.risk / 100 / sd, self.bal * base.LEV / P.maxp / c)
-            mult = 1 + min(t.slope, .5)
-            I.poz[name] = {"entry": fill, "units": units, "units0": units, "stop": fill - sd, "pnl": 0.0, "hit": 0,
-                           "tp": [fill + t.atr * x * mult for x in (1.5, 3.0, 4.5)]}
-            t.fresh = False
-            I.mk.append([len(I.px) - 1, 1])
-            tps = " / ".join(base.fp(x) for x in I.poz[name]["tp"])
-            self.log("AL", I.sym, f"${units * fill:,.0f}",
-                     f"[{name}] T3 onaylı @ {base.fp(fill)} · stop {base.fp(fill - sd)} · TP {tps}", "up")
-
-
-base.Inst, base.Sim, base.Params = Inst, Sim, Params
-
-if base.HAS_TK:
-    class App(base.App):
-        def _vars(self):
-            super()._vars()
-            self.v_per.set("3")
-
-    base.App = App
-
 if __name__ == "__main__":
-    base.main()
+    main()
