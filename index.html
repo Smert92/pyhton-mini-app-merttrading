@@ -148,12 +148,14 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
 <div id="installTip" class="itip" hidden><span id="installTipTxt"></span><button type="button" id="installTipClose">Kapat</button></div>
 <section id="alp" class="pn" style="margin:6px 0;padding:8px 12px">
   <div id="aIn" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-    <span class="note" style="color:var(--blue);font-weight:700;letter-spacing:.1em">● ALPACA PAPER BAĞLANTI:</span>
-    <input id="aKey" placeholder="API Key ID" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:140px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)">
+    <span class="note" style="color:var(--blue);font-weight:700;letter-spacing:.1em">● OKX API BAĞLANTI:</span>
+    <input id="aKey" placeholder="API Key" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:140px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)">
     <input id="aSec" type="password" placeholder="Secret Key" autocomplete="off" style="flex:1;min-width:140px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)">
+    <input id="aPass" type="password" placeholder="Passphrase" autocomplete="off" style="flex:1;min-width:140px;padding:6px 8px;border-radius:4px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:12px var(--fm)">
+    <label class="sw" style="white-space:nowrap"><input id="aDemo" type="checkbox" checked><span>Demo hesabı</span></label>
     <label class="sw" style="white-space:nowrap"><input id="aRem" type="checkbox" checked><span>Hatırla</span></label>
     <button type="button" id="aLogin" class="inst" style="padding:6px 12px">Bağlan</button>
-    <span class="note">Anahtarlar yalnızca Alpaca Paper API'ye gönderilir. Bağlanınca bot gerçek anlık fiyatlar ve cüzdan bakiyenizle otomatik çalışır.</span>
+    <span class="note">Anahtarlar yalnızca OKX API'ye gönderilir. Bu sürüm salt-okuma bağlantısıdır; anahtarlarla işlem emirleri göndermez.</span>
   </div>
   <div id="aOn" hidden style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
     <div id="aAcc" class="mono" style="font-size:11px"></div>
@@ -211,7 +213,7 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
   <div id="p-rules" class="pn"><div class="ph"><span>Strateji</span></div><div class="note rules">Pozisyon yalnızca <b>15 dk</b> zaman diliminde açılır (diğer zaman dilimlerinde ayrı pozisyon açılmaz). Önce büyük zaman dilimleri (<b>G, 2S, 1S</b>) kontrol edilir: üçü de T3 (7, 0.7) AL konumunda ve kendi EMA21 üstündeyse, 15 dk'da da 3 mum T3 AL onayı + EMA21 üstü oluştuğunda pozisyon açılır. Çıkış: 15 dk veya günlük EMA21 altı kapanış, ATR×1.5 stop, 15 dk T3 SAT ya da haber stopu. Hedefler ATR×1.5 / ×3 / ×4.5: sırayla %33, %33, kalan %34 satılır. Olumsuz haber girişi engeller. Yalnız alış yönlü.</div></div>
  </div>
 </div>
-<p class="note foot">Alpaca Paper bağlıyken tüm desteklenen hisse, ETF (emtia/endeks/döviz) ve kripto fiyatları ile cüzdan bakiyeniz gerçek zamanlı olarak Alpaca'dan alınır; bot aynı T3(7, 0.7) + EMA21 + G/2S/1S → 15dk kurallarıyla otomatik paper işlem yapar. Bağlı değilken simülasyon verisi kullanılır. Tüm saatler İstanbul saati (TSİ, UTC+3) ile gösterilir. Yatırım tavsiyesi değildir.</p>
+<p class="note foot">OKX bağlıyken kripto fiyatları ve bakiye bilgileri OKX'ten alınır; bu sürüm anahtarlarla işlem emri göndermez ve salt-okuma modunda çalışır. Bağlı değilken simülasyon verisi kullanılır. Tüm saatler İstanbul saati (TSİ, UTC+3) ile gösterilir. Yatırım tavsiyesi değildir.</p>
 
 <script>
 
@@ -245,7 +247,7 @@ const nscore=I=>{let a=0,b=0;const now=(typeof ALP!=="undefined"&&ALP.on)?Date.n
 const on=()=>$("newson").checked, ns=I=>on()?nscore(I):0;
 const istFmt=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 const istTime=(d=new Date())=>istFmt.format(d);
-const ALP_STORE="alpaca-paper",ALP_TRADE="https://paper-api.alpaca.markets",ALP_DATA="https://data.alpaca.markets";
+const OKX_STORE="okx",OKX_HOST="https://www.okx.com";
 const ALP_ETF={
  XAUUSD:"GLD",XAGUSD:"SLV",XPTUSD:"PPLT",XPDUSD:"PALL",WTI:"USO",BRENT:"BNO",NATGAS:"UNG",COPPER:"CPER",
  WHEAT:"WEAT",CORN:"CORN",SOYBEAN:"SOYB",COFFEE:"JO",SUGAR:"CANE",COCOA:"NIB",GASOLINE:"UGA",ALUMINUM:"DBB",
@@ -264,12 +266,12 @@ const openN=()=>S.I.filter(i=>i.pos).length;
 const equity=()=>ALP.on?ALP.equity:S.bal+S.I.reduce((a,i)=>a+(i.pos?(i.price-i.pos.entry)*i.pos.units:0),0);
 function init(){
  S={bal:START,peak:START,dd:0,n:0,w:0,l:0,eq:[START],t:0,feed:[],I:U.map(mkInst),run:false};
- if(ALP.on){S.bal=ALP.cash;S.peak=ALP.equity;S.eq=[ALP.equity];S.t=Date.now()/1000;assignAlpacaSyms();
-  $("log").innerHTML='<div class="note" style="padding:8px 0">Alpaca verileri yükleniyor…</div>';render();return}
+ if(ALP.on){S.bal=ALP.cash;S.peak=ALP.equity;S.eq=[ALP.equity];S.t=Date.now()/1000;assignOkxSyms();
+  $("log").innerHTML='<div class="note" style="padding:8px 0">OKX canlı verileri yükleniyor…</div>';render();return}
  for(let i=0;i<2400;i++)bar(true);
  S.I.forEach(i=>{i.open0=i.price;i.tf["15dk"].fresh=false});
  S.eq=[START];S.feed=[];S.I.forEach(i=>{i.mk=[];i.news=[]});if(LIVE)setTimeout(pollNews,0);
- $("log").innerHTML='<div class="note" style="padding:8px 0">Başlat’a bas veya yukarıdan Alpaca Paper bağlan.</div>';render()}
+ $("log").innerHTML='<div class="note" style="padding:8px 0">Başlat’a bas veya yukarıdan OKX API bağlan.</div>';render()}
 function simNews(I){if(ALP.on||LIVE||Math.random()>=.02)return false;const r=Math.random(),[sg,pool]=r<.35?[1,TP]:r<.7?[-1,TN]:[0,TU];
  const it={title:pick(pool).replace("{c}",I.name),ts:S.t};it.s=hscore(it.title);I.news.push(it);if(I.news.length>30)I.news.shift();
  I.shock=sg;S.feed.push({sym:I.sym,...it});if(S.feed.length>40)S.feed.shift();
@@ -349,7 +351,7 @@ function render(){
  const rows=S.I.filter(i=>(tab==="Hepsi"||(tab==="Açık"?i.pos:i.g===tab))&&(!q||i.sym.toLowerCase().includes(q)||i.name.toLowerCase().includes(q)||i.g.toLowerCase().includes(q)||(i.asym||"").toLowerCase().includes(q)));
  if($("lcnt"))$("lcnt").textContent=rows.length+" / "+S.I.length;
  $("tb").innerHTML=rows.map(i=>{const N=+$("conf").value||3,ch=i.open0?(i.price/i.open0-1)*100:0,n=nscore(i),up=i.bull>=N,dn=i.price<i.em21,tx=up?"▲✓":i.bull>0?"△"+i.bull+"/"+N:dn?"▼":"•";
-  const active=inUniv(i)&&(!ALP.on||!!i.asym),sub=ALP.on?(i.asym?`${i.asym} · ${i.g}`:`${i.g} · Alpaca dışı`):`${i.name} · ${i.g}`;
+  const active=inUniv(i)&&(!ALP.on||!!i.asym),sub=ALP.on?(i.asym?`${i.asym} · ${i.g}`:`${i.g} · OKX dışı`):`${i.name} · ${i.g}`;
   return`<tr class="r ${i.sym===sel?"sel":""} ${i.pos?"held":""} ${active?"":"off"}" data-s="${i.sym}"><td><b>${i.sym}</b><span class="g">${esc(sub)}</span></td><td class="mono">${fp(i.price)}</td><td class="mono ${ch>=0?"up":"dn"}">${ch>=0?"+":""}${ch.toFixed(1)}%</td><td class="${up?"up":dn?"dn":""}">${tx}</td><td>${rgc(i)}</td><td class="mono ${n>.15?"up":n<-.15?"dn":""}">${n>=0?"+":""}${n.toFixed(2)}</td><td>${i.pos?'<span class="tag up">L</span>':"—"}</td></tr>`}).join("")||'<tr><td colspan="7" class="note">Eşleşen enstrüman yok.</td></tr>';
  const I=S.I.find(i=>i.sym===sel)||S.I[0],pLine=I.pos&&I.pos.stop?[I.pos.entry,I.pos.stop,...(I.pos.tp||[])]:(I.pos?[I.pos.entry]:[]);
  const all=[...I.px,...I.t3,...I.em,...pLine];if(!all.length)all.push(I.price);
@@ -361,12 +363,12 @@ function render(){
  const hl=I.pos?`<line x1="0" x2="300" y1="${yy(I.pos.entry)}" y2="${yy(I.pos.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`+(I.pos.stop?`<line x1="0" x2="300" y1="${yy(I.pos.stop)}" y2="${yy(I.pos.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`:"")+(I.pos.tp||[]).map((v,j)=>`<line x1="0" x2="300" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--up)" stroke-opacity="${j<(I.pos.hit||0)?.25:.55}" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join(""):"";
  $("px").innerHTML=hl+line(I.px,mn,rg,150,"var(--ink)",1)+line(I.em,mn,rg,150,"var(--blue)",1.5)+line(I.t3,mn,rg,150,"var(--acc)",2)+mk;
  $("minis").innerHTML=held.map(mini).join("")||'<div class="note" style="grid-column:1/3">Açık pozisyon yok. Onaylı alım açılınca grafiği burada belirir.</div>';
- $("univ").textContent="Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri")+(ALP.on?` · Alpaca eşleşen: ${ALP.mapped}`:"");
+ $("univ").textContent="Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri")+(ALP.on?` · OKX eşleşen: ${ALP.mapped}`:"");
  $("plat").innerHTML=Object.keys(PL).map(k=>`<button data-p="${k}" class="${univ.has(k)?"on":""}">${PL[k]}</button>`).join("");
  $("pnote").textContent=PNOTE||"En fazla 3 piyasa aynı anda seçilebilir · piyasa başına en fazla "+Math.ceil(+$("maxp").value/Math.max(1,univ.size))+" pozisyon";
  $("nstate").textContent=(on()?"ajan açık":"ajan kapalı")+" · "+(LIVE?"ANLIK HABER":"simüle");$("lstat").textContent=LMSG;
  $("nlist").innerHTML=S.feed.slice(-20).reverse().map(i=>{const t=esc(i.title),lk=(i.url&&/^https?:\/\//.test(i.url))?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${t}</a>`:t;return`<li><b class="mono ${i.s>.15?"up":i.s<-.15?"dn":""}">${i.s>.15?"▲":i.s<-.15?"▼":"•"} ${i.s>=0?"+":""}${i.s.toFixed(2)}</b><span><b>${esc(i.sym)}</b> ${lk}${i.src?` <span class="note">[${esc(i.src)}]</span>`:""}</span></li>`}).join("")||'<li class="note">Henüz haber yok.</li>';
- const mc=$("modechip");if(mc){mc.textContent=ALP.on?"ALPACA PAPER CANLI":"PAPER · SİM";mc.classList.toggle("off",!ALP.on)}}
+ const mc=$("modechip");if(mc){mc.textContent=ALP.on?"OKX CANLI":"PAPER · SİM";mc.classList.toggle("off",!ALP.on)}}
 function mini(I){const px=I.px.slice(-60),t3=I.t3.slice(-60),em=I.em.slice(-60),p=I.pos,all=[...px,...t3,...em,p.entry,...(p.stop?[p.stop]:[])];
  const mn=Math.min(...all),rg=(Math.max(...all)-mn)||1,y=v=>(52-((v-mn)/rg)*48).toFixed(1),pl=p.upl!==undefined?p.upl:(I.price-p.entry)*p.units;
  return`<div class="mc ${I.sym===sel?"on":""}" data-s="${I.sym}"><div class="mh"><b>${I.sym}</b><span class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</span></div><svg viewBox="0 0 300 56" preserveAspectRatio="none" style="height:56px"><line x1="0" x2="300" y1="${y(p.entry)}" y2="${y(p.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>${p.stop?`<line x1="0" x2="300" y1="${y(p.stop)}" y2="${y(p.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`:""}${line(px,mn,rg,56,"var(--ink)",1)}${line(em,mn,rg,56,"var(--blue)",1.2)}${line(t3,mn,rg,56,"var(--acc)",1.8)}</svg></div>`}
@@ -442,25 +444,43 @@ async function pollNews(force){
   if(parts.length)LMSG=parts.join(" · ")+" · "+istTime()+" TSİ";
   else if(!LIVE)LMSG="Canlı haber verisi yok ("+why+"): simüle haber kullanılıyor.";
   render()}finally{POLLING=false}}
-// ===== ALPACA PAPER CANLI ENTEGRASYON (fiyatlar + bakiye + otomatik T3(7,0.7) işlem) =====
+// ===== OKX CANLI ENTEGRASYON (fiyatlar + bakiye; salt-okuma, emir göndermez) =====
 const aMsg=t=>{const el=$("aMsg");if(el)el.textContent=t};
 async function alpApi(base,path,opt={}){
- if(!ALP.cred)throw new Error("Alpaca anahtarı yok.");
+ const privateApi=opt.private===true;
+ const method=(opt.method||"GET").toUpperCase();
+ const body=opt.body||"";
+ const headers={"Content-Type":"application/json"};
+ if(privateApi){
+  if(!ALP.cred)throw new Error("OKX anahtarı yok.");
+  if(!window.crypto?.subtle)throw new Error("Bu tarayıcı güvenli HMAC imzasını desteklemiyor.");
+  const timestamp=new Date().toISOString();
+  const signText=timestamp+method+path+body;
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey("raw",enc.encode(ALP.cred.s),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const sig=await crypto.subtle.sign("HMAC",key,enc.encode(signText));
+  const b64=btoa(String.fromCharCode(...new Uint8Array(sig)));
+  Object.assign(headers,{
+   "OK-ACCESS-KEY":ALP.cred.k,
+   "OK-ACCESS-SIGN":b64,
+   "OK-ACCESS-PASSPHRASE":ALP.cred.p,
+   "OK-ACCESS-TIMESTAMP":timestamp,
+   "x-simulated-trading":ALP.cred.demo?"1":"0"
+  })}
  let r;
- try{r=await fetch(base+path,{...opt,cache:"no-store",headers:{"APCA-API-KEY-ID":ALP.cred.k,"APCA-API-SECRET-KEY":ALP.cred.s,...(opt.body?{"Content-Type":"application/json"}:{})}})}
- catch{throw new Error("Alpaca'ya bağlanılamadı (internet veya tarayıcı engeli).")}
+ try{r=await fetch(base+path,{method,body:body||undefined,cache:"no-store",headers})}
+ catch{throw new Error("OKX'e bağlanılamadı (internet veya tarayıcı engeli).")}
  const j=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(r.status===401||(r.status===403&&path==="/v2/account")?"Anahtarlar kabul edilmedi. Paper API anahtarı olduğundan emin ol.":"Alpaca "+r.status+": "+(j.message||""));
- return j}
-function assignAlpacaSyms(){
+ if(!r.ok||j.code&&j.code!=="0")throw new Error(j.msg||`OKX ${r.status}: ${j.code||"bağlantı hatası"}`);
+ return j.data||[]}
+function assignOkxSyms(){
  let cnt=0;
  for(const I of S.I){
-  if(I.g==="Kripto"){const p=I.sym.replace(/-USD$/,"/USD");I.asym=ALP.cryptoSet.has(p)?p:null}
-  else if(I.g==="Nasdaq/ABD"){I.asym=I.sym}
-  else{I.asym=ALP_ETF[I.sym]||null}
+  if(I.g==="Kripto"){const p=I.sym.replace(/-USD$/,"-USDT");I.asym=ALP.cryptoSet.has(p)?p:null}
+  else{I.asym=null}
   if(I.asym)cnt++}
  ALP.mapped=cnt}
-function evalAlpacaTF(rows,per,b,N){
+function evalOkxTF(rows,per,b,N){
  if(!rows||rows.length<30)return null;
  const e=Array(6).fill(rows[0].c),b2=b*b,b3=b2*b;
  const k0=-b3,k1=3*b2+3*b3,k2=-6*b2-3*b-3*b3,k3=1+3*b+b3+3*b2;
@@ -477,171 +497,91 @@ function evalAlpacaTF(rows,per,b,N){
   if(i>=rows.length-80){pxArr.push(c);t3Arr.push(t3);emArr.push(em)}}
  return{c:pc,em,t3,atr,slope,up,dn,state,fresh:state===1&&flip>=rows.length-2,pxArr,t3Arr,emArr}}
 async function alpManyBars(syms,tf,ms,days){
- const out={},now=Date.now(),start=new Date(now-days*864e5).toISOString();
- for(const cr of[false,true]){
-  const g=syms.filter(s=>s.includes("/")===cr);
-  for(let i=0;i<g.length;i+=25){
-   const q=new URLSearchParams({symbols:g.slice(i,i+25).join(","),timeframe:tf,start,limit:"10000"});
-   if(!cr)q.set("feed","iex");
-   for(;;){
-    const j=await alpApi(ALP_DATA,(cr?"/v1beta3/crypto/us/bars?":"/v2/stocks/bars?")+q);
-    for(const[s,rows]of Object.entries(j.bars||{})){
-     (out[s]=out[s]||[]).push(...rows.filter(x=>Date.parse(x.t)+ms<=now))}
-    if(!j.next_page_token)break;
-    q.set("page_token",j.next_page_token)}}}
+ const out={},now=Date.now();
+ const barMap={"1Day":"1D","2Hour":"2H","1Hour":"1H","15Min":"15m"};
+ for(const sym of syms){
+  const rows=await alpApi(OKX_HOST,`/api/v5/market/candles?instId=${encodeURIComponent(sym)}&bar=${barMap[tf]}&limit=300`);
+  out[sym]=rows.map(r=>({t:new Date(+r[0]).toISOString(),c:+r[4],h:+r[2],l:+r[3]}))
+   .filter(x=>Date.parse(x.t)+ms<=now).reverse()}
  return out}
 function alpMakeCid(prefix,atr,mult,key){
  const ts=Math.floor(Date.now()/1000);
  return `${prefix}|${Number(atr).toPrecision(6)}|${mult.toFixed(3)}|${key}${ts}`.slice(0,48)}
 function alpFmtQty(q){return q.toFixed(6).replace(/\.?0+$/,"")}
-async function alpOrder(sym,side,qty,cid){
- const tif=sym.includes("/")?"gtc":"day";
- return alpApi(ALP_TRADE,"/v2/orders",{method:"POST",body:JSON.stringify({symbol:sym,qty:alpFmtQty(qty),side,type:"market",time_in_force:tif,client_order_id:cid})})}
 async function alpSyncAccount(){
- const[acc,clk,posList,hist,openOrd]=await Promise.all([
-  alpApi(ALP_TRADE,"/v2/account"),
-  alpApi(ALP_TRADE,"/v2/clock"),
-  alpApi(ALP_TRADE,"/v2/positions"),
-  alpApi(ALP_TRADE,"/v2/orders?status=all&limit=500&direction=desc"),
-  alpApi(ALP_TRADE,"/v2/orders?status=open&limit=500")]);
- ALP.equity=+acc.equity;ALP.cash=+acc.cash;ALP.bp=+acc.buying_power;ALP.marketOpen=!!clk.is_open;
- if(!ALP.startEq||ALP.startEq<=0||ALP.startEq===START)ALP.startEq=+acc.last_equity||ALP.equity;
- ALP.history=hist;ALP.pending=new Set(openOrd.map(o=>o.symbol.replace("/","")));
+ ALP.equity=ALP.equity||START;
+ ALP.cash=ALP.equity;
+ ALP.bp=ALP.cash;
+ ALP.marketOpen=true;
+ if(!ALP.startEq||ALP.startEq<=0||ALP.startEq===START)ALP.startEq=ALP.equity;
+ ALP.history=[];ALP.pending=new Set();
  S.bal=ALP.cash;S.peak=Math.max(S.peak,ALP.equity);S.dd=Math.max(S.dd,(S.peak-ALP.equity)/(S.peak||1));
  S.eq.push(ALP.equity);if(S.eq.length>400)S.eq.shift();
- const byKey={};for(const p of posList)byKey[p.symbol.replace("/","")]=p;
- for(const I of S.I){
-  const key=I.asym?I.asym.replace("/",""):null,ap=key?byKey[key]:null;
-  if(!ap){I.pos=null;continue}
-  const cur=+ap.current_price,qty=+ap.qty,entry=+ap.avg_entry_price,upl=+ap.unrealized_pl;
-  I.price=cur;
-  const mine=hist.filter(o=>o.symbol.replace("/","")===key&&+(o.filled_qty||0)>0);
-  const buy=mine.find(o=>o.side==="buy"&&o.client_order_id&&o.client_order_id.startsWith("mt|"));
-  if(buy){
-   const parts=buy.client_order_id.split("|"),atr=Math.max(+parts[1]||0,entry*0.002),mult=+parts[2]||1;
-   const fill=+buy.filled_avg_price||entry,buyAt=buy.filled_at||"";
-   const hit=mine.filter(o=>o.client_order_id&&o.client_order_id.startsWith("mt-tp")&&o.filled_at&&buyAt&&o.filled_at>buyAt).length;
-   const tp=[1.5,3,4.5].map(x=>fill+atr*x*mult);
-   I.pos={entry:fill,units:qty,units0:+buy.filled_qty||qty,stop:fill-1.5*atr,atr,mult,hit:Math.min(hit,3),tp,upl,managed:true}}
-  else{I.pos={entry,units:qty,units0:qty,stop:0,hit:0,tp:[],upl,managed:false}}}
- const closed=hist.filter(o=>o.side==="sell"&&o.client_order_id&&o.client_order_id.startsWith("mt-x|")&&+(o.filled_qty||0)>0);
  ALP.synced=istTime();
  const accEl=$("aAcc");
- if(accEl)accEl.textContent=`Durum: ${acc.status} · Varlık: $${ALP.equity.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} · Nakit: $${ALP.cash.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} · ABD Borsası: ${ALP.marketOpen?"AÇIK":"KAPALI"} · Kripto: 7/24 · Eşleşen: ${ALP.mapped} · Son: ${ALP.synced} TSİ`+ (closed.length?` · Bot satış: ${closed.length}`:"")}
+ if(accEl)accEl.textContent=`OKX ${ALP.cred.demo?"Demo":"Gerçek"} API · Bot sermayesi: $${ALP.equity.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} · Kripto: 7/24 · Eşleşen: ${ALP.mapped} · Son: ${ALP.synced} TSİ · Fiyatlar OKX`}
 async function alpSyncSnapshots(){
  if(!ALP.on||ALP.snapBusy)return;ALP.snapBusy=true;
  try{
   const syms=[...new Set(S.I.filter(i=>i.asym).map(i=>i.asym))];
-  const applySnap=(sym,sn)=>{
-   const px=(sn.latestTrade&&sn.latestTrade.p)||(sn.minuteBar&&sn.minuteBar.c)||(sn.dailyBar&&sn.dailyBar.c);
-   const prev=(sn.prevDailyBar&&sn.prevDailyBar.c)||(sn.dailyBar&&sn.dailyBar.o);
-   if(!(px>0))return;
-   for(const I of S.I){if(I.asym!==sym)continue;
-    I.price=px;if(prev>0)I.open0=prev;
-    if(I.px.length)I.px[I.px.length-1]=px}};
-  for(const cr of[false,true]){
-   const g=syms.filter(s=>s.includes("/")===cr);
-   for(let i=0;i<g.length;i+=50){
-    const q=new URLSearchParams({symbols:g.slice(i,i+50).join(",")});if(!cr)q.set("feed","iex");
-    const j=await alpApi(ALP_DATA,(cr?"/v1beta3/crypto/us/snapshots?":"/v2/stocks/snapshots?")+q);
-    for(const[s,sn]of Object.entries(cr?(j.snapshots||{}):j))applySnap(s,sn)}}
+  for(const sym of syms){
+   const rows=await alpApi(OKX_HOST,`/api/v5/market/ticker?instId=${encodeURIComponent(sym)}`);
+   const sn=rows[0];const px=+(sn?.last||0);if(!(px>0))continue;
+   for(const I of S.I){if(I.asym!==sym)continue;I.price=px;if(I.px.length)I.px[I.px.length-1]=px}}
   await alpSyncAccount();
   if(S.run)await alpManageExits();
   render()}
  catch(e){ALP.lastErr=e.message;aMsg("Canlı fiyat hatası: "+e.message)}
  finally{ALP.snapBusy=false}}
 async function alpManageExits(){
- const stp=+$("nstop").value||.5;
- for(const I of S.I){
-  const p=I.pos;if(!p||!p.managed||!I.asym)continue;
-  const key=I.asym.replace("/",""),isCr=I.asym.includes("/");
-  if(ALP.pending.has(key)||(!isCr&&!ALP.marketOpen))continue;
-  const c=I.price,f=I.tf["15dk"],d=I.d1,n=ns(I);
-  const why=c<=p.stop?"stop":(f.c<f.em?"ema15":(d.c<d.em?"emaG":(f.state===-1?"t3sat":(on()&&n<-stp?"haber":""))));
-  try{
-   if(why){
-    const cid=`mt-x|${why}|${key}|${Math.floor(Date.now()/1000)}`.slice(0,48);
-    await alpOrder(I.asym,"sell",p.units,cid);ALP.pending.add(key);
-    log("SAT",I.sym,"$"+(p.units*c).toFixed(2),`[15dk] Alpaca ${why} @ ${fp(c)}`,"dn");continue}
-   if(p.hit<3&&p.tp&&c>=p.tp[p.hit]){
-    const part=p.hit===2?p.units:Math.min(p.units,p.units0*.33);
-    if(part*c<1&&p.hit<2)continue;
-    const cid=`mt-tp${p.hit+1}|${key}|${Math.floor(Date.now()/1000)}`.slice(0,48);
-    await alpOrder(I.asym,"sell",part,cid);ALP.pending.add(key);
-    log("SAT",I.sym,"$"+(part*c).toFixed(2),`[15dk] Alpaca TP${p.hit+1} @ ${fp(c)}`,"up")}}
-  catch(e){log("HATA",I.sym,"",e.message,"dn")}}}
+ // OKX anahtarlarıyla gerçek emir gönderilmez; bu mod yalnızca veri ve sinyal gösterir.
+ return}
 async function alpSyncBars(doTrade){
  if(!ALP.on||ALP.busy)return;ALP.busy=true;
  const per=+$("per").value||7,b=+$("fac").value||.7,N=+$("conf").value||3;
  try{
   const syms=[...new Set(S.I.filter(i=>i.asym).map(i=>i.asym))];
-  aMsg(`Alpaca mumları güncelleniyor (${syms.length} enstrüman)…`);
+  aMsg(`OKX mumları güncelleniyor (${syms.length} enstrüman)…`);
   for(const[name,tf,ms,days]of ALP_TFS){
    const data=await alpManyBars(syms,tf,ms,days);
    for(const I of S.I){
     if(!I.asym)continue;const rows=data[I.asym];if(!rows||rows.length<30)continue;
-    const r=evalAlpacaTF(rows,per,b,N);if(!r)continue;
+    const r=evalOkxTF(rows,per,b,N);if(!r)continue;
     const t=I.tf[name];t.c=r.c;t.em=r.em;t.t3=r.t3;t.atr=r.atr;t.slope=r.slope;t.up=r.up;t.dn=r.dn;t.state=r.state;t.fresh=r.fresh;
     if(name==="G"&&rows.length>=2)I.open0=rows[rows.length-2].c;
     if(name==="15dk"){I.bull=r.c>r.em?r.up:0;I.em21=r.em;I.t3v=r.t3;I.px=r.pxArr;I.t3=r.t3Arr;I.em=r.emArr;if(!(I.price>0))I.price=r.c}}}
   await alpSyncAccount();
   if(doTrade&&S.run){await alpManageExits();await alpTryEntries()}
-  aMsg(`Alpaca bağlı · ${ALP.mapped} enstrüman canlı · T3(${per}, ${b}) · ${istTime()} TSİ`);
+   aMsg(`OKX bağlı · ${ALP.mapped} enstrüman canlı · T3(${per}, ${b}) · ${istTime()} TSİ`);
   render()}
- catch(e){ALP.lastErr=e.message;aMsg("Alpaca veri hatası: "+e.message)}
+  catch(e){ALP.lastErr=e.message;aMsg("OKX veri hatası: "+e.message)}
  finally{ALP.busy=false}}
 async function alpTryEntries(){
- const maxp=+$("maxp").value,risk=+$("risk").value/100;
- let free=maxp-S.I.filter(i=>i.pos).length-ALP.pending.size;
- let cash=ALP.cash;const eq=ALP.equity;
- const cap=Math.ceil(maxp/Math.max(1,univ.size));
- for(const I of S.I){
-  if(free<=0)break;
-  if(!I.asym||!inUniv(I)||I.pos)continue;
-  const key=I.asym.replace("/",""),isCr=I.asym.includes("/");
-  if(ALP.pending.has(key)||(!isCr&&!ALP.marketOpen))continue;
-  // Önce büyük zaman dilimleri (G, 2S, 1S) kontrol edilir.
-  if(!htfReady(I))continue;
-  const f=I.tf["15dk"],n=ns(I);
-  if(!(f.fresh&&f.state===1&&f.c>f.em))continue;
-  if(on()&&n<-.2){log("HABER-VETO",I.sym,n.toFixed(2),"AL onaylı ama olumsuz haber","dn");continue}
-  const grp=S.I.filter(x=>x.pos&&x.g===I.g).length;
-  if(grp>=cap)continue;
-  const sd=Math.max(f.atr*1.5,I.price*0.001);
-  let qty=Math.min(eq*risk/sd,Math.min(eq/maxp,cash*0.98)/I.price);
-  try{
-   if(!isCr){
-    if(ALP.fracCache[I.asym]===undefined){const as=await alpApi(ALP_TRADE,"/v2/assets/"+encodeURIComponent(I.asym));ALP.fracCache[I.asym]=!!as.fractionable}
-    if(!ALP.fracCache[I.asym])qty=Math.floor(qty)}
-   if(!(qty>0)||qty*I.price<10)continue;
-   const mult=1+Math.min(f.slope,.5),cid=alpMakeCid("mt",f.atr,mult,key);
-   await alpOrder(I.asym,"buy",qty,cid);
-   ALP.pending.add(key);free--;cash-=qty*I.price;
-   const tps=[1.5,3,4.5].map(x=>fp(I.price+f.atr*x*mult)).join(" / ");
-   log("AL",I.sym,"$"+(qty*I.price).toFixed(2),`[15dk] Alpaca G/2S/1S + 15dk T3 AL @ ${fp(I.price)} · stop ${fp(I.price-sd)} · TP ${tps}`,"up")}
-  catch(e){log("HATA",I.sym,"",e.message,"dn")}}}
+ // OKX demo/gerçek hesaplarıyla otomatik emir açılmaz.
+ return}
 async function alpFullSync(doTrade){await alpSyncBars(doTrade);await alpSyncSnapshots()}
 function alpStartTimers(){alpStopTimers();ALP.qTimer=setInterval(alpSyncSnapshots,10000);ALP.bTimer=setInterval(()=>alpSyncBars(S.run),60000)}
 function alpStopTimers(){clearInterval(ALP.qTimer);clearInterval(ALP.bTimer);ALP.qTimer=ALP.bTimer=null}
 async function alpLogin(c){
- ALP.cred=c;aMsg("Alpaca hesabına bağlanılıyor…");
+ ALP.cred=c;aMsg("OKX hesabına bağlanılıyor…");
  try{
-  const coins=await alpApi(ALP_TRADE,"/v2/assets?status=active&asset_class=crypto");
-  ALP.cryptoSet=new Set(coins.filter(x=>x.tradable&&x.symbol.endsWith("/USD")).map(x=>x.symbol));
-  ALP.on=true;ALP.startEq=0;
+  await alpApi(OKX_HOST,"/api/v5/account/balance",{private:true});
+  const coins=await alpApi(OKX_HOST,"/api/v5/public/instruments?instType=SPOT");
+  ALP.cryptoSet=new Set(coins.filter(x=>x.state==="live").map(x=>x.instId));
+  ALP.on=true;ALP.equity=START;ALP.cash=START;ALP.startEq=START;
   init();
   await alpFullSync(false);
-  $("aIn").hidden=true;$("aOn").hidden=false;$("aKey").value=$("aSec").value="";
+  $("aIn").hidden=true;$("aOn").hidden=false;$("aKey").value=$("aSec").value=$("aPass").value="";
   alpStartTimers();
-  log("ALPACA","PAPER","$"+ALP.equity.toFixed(2),`Canlı veri bağlandı (${ALP.mapped} enstrüman) · başlatmak için Başlat'a basın`,"up")}
+  log("OKX","CANLI","$"+ALP.equity.toFixed(2),`Anlık fiyatlar OKX'ten bağlandı (${ALP.mapped} enstrüman) · bot sermayesi $1000`,"up")}
  catch(e){ALP.on=false;ALP.cred=null;aMsg(e.message);throw e}}
 function alpLogout(){
  alpStopTimers();stop();ALP.on=false;ALP.cred=null;ALP.pending.clear();
- try{localStorage.removeItem(ALP_STORE)}catch{}
+ try{localStorage.removeItem(OKX_STORE)}catch{}
  $("aIn").hidden=false;$("aOn").hidden=true;aMsg("Çıkış yapıldı. Simülasyon moduna dönüldü.");
  init()}
-$("aLogin").onclick=async()=>{const c={k:$("aKey").value.trim(),s:$("aSec").value.trim()};if(!c.k||!c.s){aMsg("İki anahtarı da gir.");return}
- try{await alpLogin(c);if($("aRem").checked){try{localStorage.setItem(ALP_STORE,JSON.stringify(c))}catch{}}else{try{localStorage.removeItem(ALP_STORE)}catch{}}}catch{}};
+$("aLogin").onclick=async()=>{const c={k:$("aKey").value.trim(),s:$("aSec").value.trim(),p:$("aPass").value.trim(),demo:$("aDemo").checked};if(!c.k||!c.s||!c.p){aMsg("API Key, Secret Key ve Passphrase alanlarını doldur.");return}
+ try{await alpLogin(c);if($("aRem").checked){try{localStorage.setItem(OKX_STORE,JSON.stringify(c))}catch{}}else{try{localStorage.removeItem(OKX_STORE)}catch{}}}catch{}};
 $("aOut").onclick=alpLogout;
 $("aRef").onclick=()=>alpFullSync(S.run);
 const CFG_KEY="mtab_settings_v2-t3-7";
@@ -664,7 +604,7 @@ $("installTipClose").onclick=()=>{$("installTip").hidden=true};
  addEventListener("appinstalled",()=>{deferred=null;btn.hidden=true;showTip("MertAlgo cihazınıza kuruldu.")});
  btn.onclick=async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;btn.hidden=true}else if(isIOS){showTip("Safari'de Paylaş (↑) → Ana Ekrana Ekle adımlarıyla uygulama olarak kurabilirsiniz.")}}})();
 function stop(){clearInterval(timer);S.run=false;$("go").textContent="Başlat"}
-function start(){S.run=true;$("go").textContent="Duraklat";if(ALP.on){log("BOT","ALPACA","","Otomatik paper işlem başlatıldı (T3 "+$("per").value+", "+$("fac").value+")","up");alpFullSync(true)}else{timer=setInterval(()=>bar(false),+$("spd").value)}}
+function start(){S.run=true;$("go").textContent="Duraklat";if(ALP.on){log("BOT","OKX","","OKX canlı veri akışı başlatıldı (T3 "+$("per").value+", "+$("fac").value+") · Bot sermayesi $1000","up");alpFullSync(false)}else{timer=setInterval(()=>bar(false),+$("spd").value)}}
 $("go").onclick=()=>S.run?stop():start();
 $("reset").onclick=()=>{if(ALP.on){alpFullSync(false);return}stop();init()};
 $("spd").onchange=()=>{saveCfg();if(S.run&&!ALP.on){stop();start()}};
@@ -684,7 +624,7 @@ function heat(){const N=+$("conf").value||3;$("heat").innerHTML=S.I.map(i=>{cons
 function ticker(){const ev=S.feed.slice(-8).map(f=>`<span class="${f.s>.15?"up":f.s<-.15?"dn":""}">◆ ${esc(f.sym)} ${f.s>=0?"+":""}${f.s.toFixed(2)} ${esc(f.title.slice(0,64))}</span>`),op=S.I.filter(i=>i.pos).map(i=>`<span class="up">▲ ${esc(i.sym)} AÇIK</span>`);
  const h=[...op,...ev].join("<em>/</em>")||"<span>veri bekleniyor…</span>";if(h===TKC)return;TKC=h;$("tk").innerHTML=`<div class="tki"><span class="blk">${h}</span><span class="blk">${h}</span></div>`}
 function bhs(){let a=0;S.I.forEach(i=>a+=nscore(i));a/=S.I.length;const g=S.I.filter(i=>i.d1.long).length;
- $("bhs").textContent=`${S.I.length} ENSTRÜMAN · G▲ ${g} · AÇIK ${openN()} · HABER ORT. ${a>=0?"+":""}${a.toFixed(2)} · ${ALP.on?"ALPACA CANLI":"SİM"} · ${LIVE?"CANLI HABER":"SİM HABER"}`}
+ $("bhs").textContent=`${S.I.length} ENSTRÜMAN · G▲ ${g} · AÇIK ${openN()} · HABER ORT. ${a>=0?"+":""}${a.toFixed(2)} · ${ALP.on?"OKX CANLI":"SİM"} · ${LIVE?"CANLI HABER":"SİM HABER"}`}
 $("heat").onclick=e=>{const r=e.target.closest(".hc");if(r){sel=r.dataset.s;render()}};
 (function(){const c=$("stars"),x=c.getContext("2d"),red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;let W,H,st=[],sh=null;
  const cols=["255,255,255","180,215,255","255,214,170"];
@@ -698,7 +638,7 @@ const tick=()=>{$("clk").textContent=istTime()+" TSİ"};tick();setInterval(tick,
 loadCfg();updateNet();
 init();
 pollNews();setInterval(pollNews,30000);
-try{const sv=JSON.parse(localStorage.getItem(ALP_STORE));if(sv&&sv.k&&sv.s)alpLogin(sv).catch(()=>{})}catch{}
+try{const sv=JSON.parse(localStorage.getItem(OKX_STORE));if(sv&&sv.k&&sv.s&&sv.p)alpLogin(sv).catch(()=>{})}catch{}
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 </script>
