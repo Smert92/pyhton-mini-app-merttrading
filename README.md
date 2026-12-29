@@ -1,6 +1,6 @@
 # MERTTRADİNGALGOBOTH
 
-Tillson T3 (7, 0.7), EMA21 ve çoklu zaman dilimi (`G / 2S / 1S → 15dk`) onaylı kâğıt üstü alım-satım simülatörü (**gerçek emir yok, yatırım tavsiyesi değildir**). OKX bağlantısında canlı verilerle yalnızca ekranda seçilen ürün, uygulama içindeki $1.000 sanal cüzdan üzerinden simüle edilir.
+Tillson T3 (7, 0.7), EMA21 ve çoklu zaman dilimi (`G / 2S / 1S → 15dk`) onaylı kâğıt üstü alım-satım simülatörü (**gerçek emir yok, yatırım tavsiyesi değildir**). OKX bağlantısında seçili ürün türlerindeki tüm canlı marketler $1.000 sanal cüzdanla taranır ve simüle edilir.
 
 ## Canlı Uygulama (PWA)
 Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
@@ -19,7 +19,7 @@ Ayarlar tarayıcıda (`localStorage`) saklanır ve `sw.js` sayesinde çevrimdı�
 - **Tek işlem zaman dilimi:** Pozisyonlar yalnızca **15 dk** zaman diliminde açılır (1S, 2S ve G'de ayrı pozisyon açılmaz).
 - **Önce büyük zaman dilimi kontrolü:** **G**, **2S** ve **1S** üçü birden T3 AL konumunda ve kendi EMA21 üstündeyken, 15 dk'da da 3 mum T3 AL onayı + EMA21 üstü oluşursa pozisyon açılır.
 - **Çıkış ve hedefler:** `ATR×1.5` stop, 15 dk veya günlük EMA21 altı kapanış, 15 dk T3 SAT ya da haber stopu. Kademeli kâr alma hedefleri `ATR×1.5 / ×3.0 / ×4.5` (`%33 / %33 / kalan %34`).
-- **OKX sanal işlem:** Bot başlatıldığında seçili Spot, Swap veya Vadeli ürün için OKX'in kapanmış mumları kullanılır. Sinyal için yeni 15 dk mum kapanışı beklenir; bakiye ve pozisyonlar uygulama içinde kalır, OKX hesabına emir gönderilmez.
+- **OKX sanal işlem:** Bot başlatıldığında seçili Spot, Swap veya Vadeli türlerindeki tüm ürünler sırayla taranır. Mevcut T3/EMA21 ve çoklu zaman dilimi koşulları aynen uygulanır; sanal pozisyonlar yalnızca uygulama içindeki cüzdanda tutulur. Mum istekleri 100 ms arayla sınırlandırılır; OKX'e emir gönderilmez.
 
 ## Yerel Python Kullanımı
 ```bash
@@ -35,7 +35,7 @@ python3 news_server.py
 
 ## Kapsam
 - **Çevrimdışı simülasyon listesi (250 enstrüman):** Kripto (42), ABD Hisse / Nasdaq (74), Emtia (30), Forex (30), BIST (48), Global Endeks (26)
-- **OKX canlı liste ve sanal işlem:** API bağlantısında OKX'in Spot, Sürekli Swap ve Vadeli ticker'ları dinamik yüklenir. Canlı fiyatlar 10 saniyede yenilenir; seçilen ürünün grafiği ve dört zaman dilimi mumları yüklenir. Başlatıldığında yalnızca seçili üründe mevcut strateji koşullarıyla sanal pozisyon açılır/kapatılır; gerçek emir gönderilmez. Nasdaq hisseleri ve emtialar yalnızca OKX API'sinde ürün olarak sunuluyorsa listede görünür.
+- **OKX canlı liste ve sanal işlem:** API bağlantısında OKX'in Spot, Sürekli Swap ve Vadeli ticker'ları dinamik yüklenir. Fiyatlar 10 saniyede yenilenir; bot çalışırken seçili ürün türlerindeki tüm ürünler dört zaman diliminde sırayla taranır ve koşul oluşanlarda sanal pozisyon açılır/kapatılır. İstekler saniyede en fazla 10 mum çağrısıyla sınırlandırılır; gerçek emir gönderilmez. Nasdaq hisseleri ve emtialar yalnızca OKX API'sinde ürün olarak sunuluyorsa listede görünür.
 - **Anlık canlı haber:** PWA açıkken 10 büyük küresel kaynaktan doğrudan (`rss2json`) anlık çekim + GitHub Actions üzerinden planlanan (`news.yml`, fiili aralık GitHub kısıtlamasına bağlı olarak ~4–7 saat) **36 kaynaklı** `news.json` arşivi + yerel `news_server.py` desteği (30 sn yenileme).
 
 ## Dosyalar
