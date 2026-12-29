@@ -34,7 +34,7 @@ python3 news_server.py
 ```
 
 ## Kapsam
-- **Çevrimdışı simülasyon listesi (250 enstrüman):** Kripto (42), ABD Hisse / Nasdaq (74), Emtia (30), Forex (30), BIST (48), Global Endeks (26)
+- **Çevrimdışı simülasyon listesi (250 enstrüman):** Kripto (SPOT,VADELİ,SWAP)
 - **OKX canlı liste ve sanal işlem:** API bağlantısında OKX'in Spot, Sürekli Swap ve Vadeli ticker'ları dinamik yüklenir. Fiyatlar 10 saniyede yenilenir; bot çalışırken seçili ürün türlerindeki tüm ürünler dört zaman diliminde sırayla taranır ve koşul oluşanlarda sanal pozisyon açılır/kapatılır. İstekler saniyede en fazla 10 mum çağrısıyla sınırlandırılır; gerçek emir gönderilmez. Nasdaq hisseleri ve emtialar yalnızca OKX API'sinde ürün olarak sunuluyorsa listede görünür.
 - **Anlık canlı haber:** PWA açıkken 10 büyük küresel kaynaktan doğrudan (`rss2json`) anlık çekim + GitHub Actions üzerinden planlanan (`news.yml`, fiili aralık GitHub kısıtlamasına bağlı olarak ~4–7 saat) **36 kaynaklı** `news.json` arşivi + yerel `news_server.py` desteği (30 sn yenileme).
 
