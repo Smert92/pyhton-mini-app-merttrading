@@ -251,9 +251,10 @@ const istFmt=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",hour:"2
 const istTime=(d=new Date())=>istFmt.format(d);
 const OKX_STORE="okx",OKX_HOST="https://www.okx.com";
 const OKX_TFS=[["G","1Day",864e5,400],["2S","2Hour",72e5,120],["1S","1Hour",36e5,60],["15dk","15Min",9e5,20]];
+const OKX_CANDLE_GAP=100,OKX_SCAN_INTERVAL=15*60*1000;
 const OKX={on:false,cred:null,equity:START,cash:START,startEq:START,instruments:[],
- busy:false,chartPending:false,snapBusy:false,
- qTimer:null,bTimer:null,synced:"",mapped:0,lastErr:"",signalSince:0};
+ busy:false,chartPending:false,snapBusy:false,scanBusy:false,scanPending:false,candleNextAt:0,
+ qTimer:null,bTimer:null,scanTimer:null,synced:"",mapped:0,lastErr:"",signalSince:0};
 const baseEq=()=>OKX.on?OKX.startEq:START;
 const openN=()=>S.I.filter(i=>i.pos).length;
 const equity=()=>S.bal+S.I.reduce((a,i)=>a+(i.pos?(i.price-i.pos.entry)*i.pos.units:0),0);
@@ -321,7 +322,7 @@ function trade(I,allowEntry=true){
  const tp=[1.5,3,4.5].map(x=>fill+f.atr*x*mult);
  I.pos={entry:fill,units,units0:units,stop:fill-sd,pnl:0,hit:0,tp};f.fresh=false;I.mk.push({i:I.px.length-1,d:1});
  log("AL",I.sym,"$"+(units*fill).toFixed(0),"[15dk] G/2S/1S + 15dk T3 AL @ "+fp(fill)+" · stop "+fp(fill-sd)+" · TP "+tp.map(fp).join(" / "),"up")}
-function log(tag,sym,v,why,c){if((tag==="AL"||tag==="SAT")&&$("follow").checked){if(OKX.on&&S.run&&sel!==sym)OKX.signalSince=Date.now();sel=sym;S.last={tag,sym}}
+function log(tag,sym,v,why,c){if((tag==="AL"||tag==="SAT")&&$("follow").checked){sel=sym;S.last={tag,sym}}
  const d=document.createElement("div");d.className="row";const stamp=OKX.on?istTime():"#"+(S.t/STEP);
  d.innerHTML=`<i class="mono">${esc(stamp)}</i><span><span class="tag ${c||""}">${tag}</span><b>${esc(sym)}</b></span><b class="${c||""} mono">${esc(v)}</b><div class="r">${esc(why)}</div>`;
  const L=$("log");if(!L.querySelector(".row"))L.innerHTML="";L.prepend(d);while(L.children.length>100)L.lastChild.remove()}
@@ -364,11 +365,11 @@ function render(){
  const hl=I.pos?`<line x1="0" x2="300" y1="${yy(I.pos.entry)}" y2="${yy(I.pos.entry)}" stroke="var(--blue)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`+(I.pos.stop?`<line x1="0" x2="300" y1="${yy(I.pos.stop)}" y2="${yy(I.pos.stop)}" stroke="var(--dn)" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`:"")+(I.pos.tp||[]).map((v,j)=>`<line x1="0" x2="300" y1="${yy(v)}" y2="${yy(v)}" stroke="var(--up)" stroke-opacity="${j<(I.pos.hit||0)?.25:.55}" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join(""):"";
  $("px").innerHTML=hl+line(I.px,mn,rg,150,"var(--ink)",1)+line(I.em,mn,rg,150,"var(--blue)",1.5)+line(I.t3,mn,rg,150,"var(--acc)",2)+mk;
  $("minis").innerHTML=held.map(mini).join("")||'<div class="note" style="grid-column:1/3">Açık pozisyon yok. Onaylı alım açılınca grafiği burada belirir.</div>';
- $("univ").textContent=OKX.on?`Gösterilen ürün türleri: ${[...univ].join(" + ")} · OKX'ten canlı: ${OKX.mapped} · Sanal işlem yalnızca seçili üründe`:"Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri");
+ $("univ").textContent=OKX.on?`Taranan ürün türleri: ${[...univ].join(" + ")} · OKX'ten canlı: ${OKX.mapped} · Grafikte seçili: ${sel}`:"Aşağıdaki liste yalnız görünümü filtreler. İşlem yapılan piyasalar: "+([...univ].map(k=>PL[k]).join(" + ")||"hiçbiri");
  const platforms=OKX.on?Object.fromEntries(Object.values(OKX_GROUPS).map(g=>[g,"OKX "+g])):PL;
- $("marketTitle").textContent=OKX.on?"OKX ürün türleri":"İşlem yapılacak piyasalar";
+ $("marketTitle").textContent=OKX.on?"Taranacak OKX ürün türleri":"İşlem yapılacak piyasalar";
  $("plat").innerHTML=Object.entries(platforms).map(([k,v])=>`<button data-p="${k}" class="${univ.has(k)?"on":""}">${v}</button>`).join("");
- $("pnote").textContent=OKX.on?"OKX Spot, Sürekli Swap ve Vadeli ürünleri listelenir. Başlat'a bastığında yalnızca ekranda seçili ürün, mevcut indikatör koşullarıyla sanal olarak işlem görür. Yeni 15 dk mum kapanışı beklenir; OKX'e gerçek emir gönderilmez.":"En fazla 3 piyasa aynı anda seçilebilir · piyasa başına en fazla "+Math.ceil(+$("maxp").value/Math.max(1,univ.size))+" pozisyon";
+ $("pnote").textContent=OKX.on?"Seçili Spot, Sürekli Swap ve Vadeli türlerindeki tüm OKX ürünleri taranır. Koşulları sağlayan her üründe sanal pozisyon açılır; indikatör şartları değişmez. Tarama yaklaşık 15 dakikada bir, API sınırlarını gözeterek yapılır. OKX'e gerçek emir gönderilmez.":"En fazla 3 piyasa aynı anda seçilebilir · piyasa başına en fazla "+Math.ceil(+$("maxp").value/Math.max(1,univ.size))+" pozisyon";
  $("nstate").textContent=(on()?"ajan açık":"ajan kapalı")+" · "+(LIVE?"ANLIK HABER":"simüle");$("lstat").textContent=LMSG;
  $("nlist").innerHTML=S.feed.slice(-20).reverse().map(i=>{const t=esc(i.title),lk=(i.url&&/^https?:\/\//.test(i.url))?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${t}</a>`:t;return`<li><b class="mono ${i.s>.15?"up":i.s<-.15?"dn":""}">${i.s>.15?"▲":i.s<-.15?"▼":"•"} ${i.s>=0?"+":""}${i.s.toFixed(2)}</b><span><b>${esc(i.sym)}</b> ${lk}${i.src?` <span class="note">[${esc(i.src)}]</span>`:""}</span></li>`}).join("")||'<li class="note">Henüz haber yok.</li>';
  const mc=$("modechip");if(mc){mc.textContent=OKX.on?"OKX CANLI · PAPER":"PAPER · SİM";mc.classList.toggle("off",!OKX.on)}}
@@ -509,6 +510,8 @@ function evalOkxTF(rows,per,b,N){
   if(i>=rows.length-80){pxArr.push(c);t3Arr.push(t3);emArr.push(em)}}
  return{c:pc,em,t3,atr,slope,up,dn,state,fresh:state===1&&flip>=rows.length-2,flipAt:flip>=0?rows[flip].t:null,pxArr,t3Arr,emArr}}
 async function okxCandles(sym,tf,ms){
+ const startedAt=Date.now(),slot=Math.max(startedAt,OKX.candleNextAt);OKX.candleNextAt=slot+OKX_CANDLE_GAP;
+ if(slot>startedAt)await new Promise(resolve=>setTimeout(resolve,slot-startedAt));
  const now=Date.now();
  const barMap={"1Day":"1D","2Hour":"2H","1Hour":"1H","15Min":"15m"};
  const rows=await okxApi(OKX_HOST,`/api/v5/market/candles?instId=${encodeURIComponent(sym)}&bar=${barMap[tf]}&limit=300`);
@@ -536,7 +539,7 @@ async function syncOkxTickers(){
   render()}
  catch(e){OKX.lastErr=e.message;aMsg("Canlı fiyat hatası: "+e.message)}
  finally{OKX.snapBusy=false}}
-async function syncOkxInstrument(I,per,b,N){
+async function syncOkxInstrument(I,per,b,N,allowEntry=false){
  let chartLoaded=false,last15m=null;const ready=new Set();
  const updates=await Promise.all(OKX_TFS.map(async([name,tf,ms])=>({name,rows:await okxCandles(I.asym,tf,ms)})));
  for(const{name,rows}of updates){
@@ -555,7 +558,7 @@ async function syncOkxInstrument(I,per,b,N){
    I.lastOkx15m=last15m;
    if(S.run){
     if(I.pos)trade(I,false);
-    else if(I.sym===sel&&newBar&&I.tf["15dk"].fresh&&I.okxFlipAt&&
+    else if(allowEntry&&newBar&&I.tf["15dk"].fresh&&I.okxFlipAt&&
            I.lastPaperSignalAt!==I.okxFlipAt&&Date.parse(I.okxFlipAt)+9e5>OKX.signalSince){
      I.lastPaperSignalAt=I.okxFlipAt;
      trade(I,true)}}
@@ -564,7 +567,7 @@ async function syncOkxInstrument(I,per,b,N){
  return chartLoaded}
 async function syncOkxCandles(){
  if(!OKX.on)return;
- if(OKX.busy){OKX.chartPending=true;return}
+ if(OKX.busy||OKX.scanBusy){OKX.chartPending=true;return}
  OKX.busy=true;
  const per=+$("per").value||7,b=+$("fac").value||.7,N=+$("conf").value||3;
  try{
@@ -574,16 +577,44 @@ async function syncOkxCandles(){
   let chartLoaded=false;
   aMsg(`OKX ${I.sym} grafiği ve sanal işlem koşulları güncelleniyor…`);
   for(const item of watch){
-   const loaded=await syncOkxInstrument(item,per,b,N);
+   const loaded=await syncOkxInstrument(item,per,b,N,item===I);
    if(item===I)chartLoaded=loaded}
   refreshOkxWallet();
-  aMsg(chartLoaded?`OKX bağlı · ${OKX.mapped} ürün fiyatı canlı · seçili ${I.sym} · ${S.run?"sanal işlem aktif; yeni 15dk kapanışı bekleniyor":"bot duraklatıldı"} · ${istTime()} TSİ`:`${I.sym} için yeterli OKX 15dk mum verisi bulunamadı.`);
+  aMsg(chartLoaded?`OKX bağlı · ${OKX.mapped} ürün fiyatı canlı · seçili grafik ${I.sym} · ${S.run?"tüm seçili ürünler taranıyor":"bot duraklatıldı"} · ${istTime()} TSİ`:`${I.sym} için yeterli OKX 15dk mum verisi bulunamadı.`);
   render()}
   catch(e){OKX.lastErr=e.message;aMsg("OKX veri hatası: "+e.message)}
- finally{OKX.busy=false;if(OKX.chartPending){OKX.chartPending=false;syncOkxCandles()}}}
+ finally{
+  OKX.busy=false;
+  if(OKX.chartPending&&!OKX.scanBusy){OKX.chartPending=false;syncOkxCandles()}
+  else if(OKX.scanPending&&!OKX.scanBusy){OKX.scanPending=false;scanOkxMarkets()}}}
+async function scanOkxMarkets(){
+ if(!OKX.on||!S.run)return;
+ if(OKX.scanBusy||OKX.busy){OKX.scanPending=true;return}
+ OKX.scanBusy=true;
+ const per=+$("per").value||7,b=+$("fac").value||.7,N=+$("conf").value||3;
+ const markets=S.I.filter(I=>I.asym&&inUniv(I));let scanned=0,failed=0,lastFailure="";
+ try{
+  for(const I of markets){
+   if(!OKX.on||!S.run)break;
+   try{await syncOkxInstrument(I,per,b,N,true)}
+   catch(e){failed++;lastFailure=`${I.sym}: ${e.message}`;OKX.lastErr=lastFailure;log("HATA",I.sym,"","OKX mum taraması başarısız: "+e.message,"dn")}
+   scanned++;
+   if(scanned%20===0||I.sym===sel){
+    refreshOkxWallet();
+    aMsg(`OKX taraması ${scanned}/${markets.length} · ${I.sym} · açık sanal pozisyon ${openN()}`);
+    render()}}
+  refreshOkxWallet();
+  const complete=scanned===markets.length;
+  aMsg(`${complete?"OKX taraması tamamlandı":"OKX taraması duraklatıldı"} · ${scanned}/${markets.length} ürün · açık sanal pozisyon ${openN()}${failed?` · mum verisi alınamayan: ${failed} (${lastFailure})`:""}`);
+  render()}
+ catch(e){OKX.lastErr=e.message;aMsg("OKX taraması durdu: "+e.message);log("HATA","OKX","","Piyasa taraması durdu: "+e.message,"dn");render()}
+ finally{
+  OKX.scanBusy=false;
+  if(OKX.chartPending){OKX.chartPending=false;syncOkxCandles()}
+  else if(OKX.scanPending){OKX.scanPending=false;scanOkxMarkets()}}}
 async function syncOkxData(){await syncOkxCandles();await syncOkxTickers()}
-function startOkxTimers(){stopOkxTimers();OKX.qTimer=setInterval(syncOkxTickers,10000);OKX.bTimer=setInterval(syncOkxCandles,60000)}
-function stopOkxTimers(){clearInterval(OKX.qTimer);clearInterval(OKX.bTimer);OKX.qTimer=OKX.bTimer=null}
+function startOkxTimers(){stopOkxTimers();OKX.qTimer=setInterval(syncOkxTickers,10000);OKX.bTimer=setInterval(syncOkxCandles,60000);OKX.scanTimer=setInterval(scanOkxMarkets,OKX_SCAN_INTERVAL)}
+function stopOkxTimers(){clearInterval(OKX.qTimer);clearInterval(OKX.bTimer);clearInterval(OKX.scanTimer);OKX.qTimer=OKX.bTimer=OKX.scanTimer=null}
 async function okxLogin(c){
  OKX.cred=c;aMsg("OKX hesabına bağlanılıyor…");
  try{
@@ -626,7 +657,7 @@ $("installTipClose").onclick=()=>{$("installTip").hidden=true};
  addEventListener("appinstalled",()=>{deferred=null;btn.hidden=true;showTip("MertAlgo cihazınıza kuruldu.")});
  btn.onclick=async()=>{if(deferred){deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;btn.hidden=true}else if(isIOS){showTip("Safari'de Paylaş (↑) → Ana Ekrana Ekle adımlarıyla uygulama olarak kurabilirsiniz.")}}})();
 function stop(){clearInterval(timer);S.run=false;$("go").textContent="Başlat"}
-function start(){S.run=true;$("go").textContent="Duraklat";if(OKX.on){OKX.signalSince=Date.now();log("BOT","OKX","","Seçili OKX ürününde sanal işlem başlatıldı · $1000 sanal cüzdan · gerçek emir gönderilmez","up");syncOkxData()}else{timer=setInterval(()=>bar(false),+$("spd").value)}}
+function start(){S.run=true;$("go").textContent="Duraklat";if(OKX.on){OKX.signalSince=Date.now();log("BOT","OKX","","Tüm seçili OKX ürünlerinde sanal işlem taraması başladı · $1000 sanal cüzdan · gerçek emir gönderilmez","up");syncOkxData().then(scanOkxMarkets)}else{timer=setInterval(()=>bar(false),+$("spd").value)}}
 $("go").onclick=()=>S.run?stop():start();
 $("reset").onclick=()=>{if(OKX.on){stop();OKX.cash=START;OKX.equity=START;OKX.startEq=START;OKX.signalSince=0;OKX.instruments.forEach(i=>{i.pos=null;i.lastOkx15m=null;i.mk=[]});init();refreshOkxWallet();syncOkxData();return}stop();init()};
 $("spd").onchange=()=>{saveCfg();if(S.run&&!OKX.on){stop();start()}};
@@ -635,10 +666,10 @@ $("spd").onchange=()=>{saveCfg();if(S.run&&!OKX.on){stop();start()}};
 $("newson").onchange=()=>{saveCfg();render()};
 $("maxp").oninput=()=>{$("mv").textContent=$("maxp").value;saveCfg();render()};
 $("risk").oninput=()=>{$("rv").textContent=$("risk").value;saveCfg()};
-function selectInstrument(sym){if(OKX.on&&S.run&&sel!==sym)OKX.signalSince=Date.now();sel=sym;render();if(OKX.on)syncOkxCandles()}
+function selectInstrument(sym){sel=sym;render();if(OKX.on)syncOkxCandles()}
 $("tb").onclick=e=>{const r=e.target.closest("tr[data-s]");if(r)selectInstrument(r.dataset.s)};
 $("minis").onclick=e=>{const r=e.target.closest(".mc");if(r)selectInstrument(r.dataset.s)};
-$("plat").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;PNOTE="";if(univ.has(p))univ.delete(p);else if(univ.size<3)univ.add(p);else PNOTE="En fazla 3 piyasa seçilebilir. Önce birini kapat.";listPage=0;saveCfg();render()};
+$("plat").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;const p=b.dataset.p;PNOTE="";if(univ.has(p))univ.delete(p);else if(univ.size<3)univ.add(p);else PNOTE="En fazla 3 piyasa seçilebilir. Önce birini kapat.";listPage=0;saveCfg();render();if(OKX.on&&S.run)scanOkxMarkets()};
 $("tabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(b){tab=b.dataset.t;listPage=0;render()}};
 $("prevPage").onclick=()=>{listPage=Math.max(0,listPage-1);render()};
 $("nextPage").onclick=()=>{listPage++;render()};
