@@ -5,7 +5,8 @@ Hedef: ATR x1.5 / x3 / x4.5 -> %33 / %33 / %34. Durum bot_wallet.json dosyasınd
 import json, os, time, urllib.request
 
 ENTRY, MAXP, RISK, LEV, FEE, SCAN = "15m", 8, 0.005, 5, 0.0006, 300  # ENTRY: "5m" ya da "15m"
-FILE, START = "bot_wallet.json", 1000.0\nCONTROL = "bot_control.json"
+FILE, START = "bot_wallet.json", 1000.0
+CONTROL = "bot_control.json"
 
 
 def api(path):
