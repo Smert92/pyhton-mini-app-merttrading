@@ -6,18 +6,18 @@
  "w": 0,
  "vol": 0.0,
  "history": [],
- "reset_id": 1798834834,
- "paused": false,
+ "reset_id": 1798836858,
+ "paused": true,
  "equity": 1000.0,
- "updated": 1798836872,
+ "updated": 1798836904,
  "info": {
-  "buyuk": 303,
-  "sinyal": 68,
+  "buyuk": 0,
+  "sinyal": 0,
   "formul": 0,
   "alinan": 0,
-  "allocation": 10.0,
-  "maxPositions": 10,
-  "formulAcik": true,
-  "ftf": "2H"
+  "allocation": 25.0,
+  "maxPositions": 4,
+  "formulAcik": false,
+  "ftf": "1H"
  }
 }
