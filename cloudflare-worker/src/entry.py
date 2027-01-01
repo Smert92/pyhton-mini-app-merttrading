@@ -3,6 +3,7 @@ import time
 import traceback
 
 from js import fetch
+from pyodide.ffi import jsnull
 from workers import Response, WorkerEntrypoint
 
 
@@ -31,8 +32,11 @@ async def js_json(url):
 
 
 async def kv_get(kv, key, default):
-    value = to_python(await kv.get(key))
-    if value is None:
+    value = await kv.get(key)
+    if value is None or value is jsnull:
+        return default
+    value = to_python(value)
+    if value is None or value is jsnull:
         return default
     if isinstance(value, (bytes, bytearray)):
         value = bytes(value).decode("utf-8")
