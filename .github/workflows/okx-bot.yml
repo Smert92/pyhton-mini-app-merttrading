@@ -1,0 +1,47 @@
+name: OKX Sanal Bot
+
+on:
+  schedule:
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
+  workflow_dispatch:
+  push:
+    paths: ["bot_control.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: okx-bot
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Botu 2 dakikada bir çalıştır (yaklaşık 25 dk)
+        shell: bash
+        run: |
+          git config user.name "okx-bot"
+          git config user.email "okx-bot@users.noreply.github.com"
+          end=$((SECONDS+1500))
+          while [ $SECONDS -lt $end ]; do
+            git pull --rebase --quiet || true
+            python okx_bot.py || echo "Tur başarısız"
+            git add bot_wallet.json
+            git diff --cached --quiet || git commit -qm "bot cüzdanı"
+            git pull --rebase --quiet && git push --quiet || echo "Kaydedilemedi"
+            sleep 90
+          done
