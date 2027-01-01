@@ -278,7 +278,9 @@ def run():
             add_volume(s, price, units)
             s["last"][sym] = x["flip"]
             info["alinan"] += 1
-            s["history"] = (s["history"] + [f"{stamp()} AL {sym} {price}"])[-60:]
+            s["history"] = (s["history"] + [
+                f"{stamp()} AL {sym} {price} {units} {price * units}"
+            ])[-60:]
             print("AL", sym, price)
         except Exception as e:
             print("Tarama hatası", sym, e)

@@ -247,6 +247,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const ema=(p,v,n)=>p+(v-p)*2/(n+1);
 const $f=v=>(v<0?"-":"+")+"$"+Math.abs(v).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd=v=>"$"+Number(v||0).toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});
+const qtyFmt=v=>Number(v||0).toLocaleString("en",{maximumFractionDigits:8});
 const fp=p=>p>0&&p<0.01?Number(p).toPrecision(4):p>=1000?p.toLocaleString("en",{maximumFractionDigits:0}):p>=100?p.toFixed(2):p>=1?p.toFixed(4):p.toFixed(5);
 const hscore=t=>{const k=t.toLowerCase().match(/[\wçğıöşü]+/g)||[];let s=0;k.forEach((w,i)=>{let v=(POS[w]||0)-(NEG[w]||0);if(v&&k.slice(Math.max(0,i-2),i).some(x=>NOT.has(x)))v*=-.8;s+=v});return Math.tanh(s/1.5)};
 const nscore=I=>{let a=0,b=0;const now=(typeof OKX!=="undefined"&&OKX.on)?Date.now()/1000:S.t;I.news.forEach(it=>{const age=Math.max(0,now-it.ts);if(age>48*3600)return;const w=Math.pow(.5,age/HL)*(it.m?.35:1);a+=w*it.s;b+=w});return Math.max(-1,Math.min(1,a/(b+.5)))};
@@ -345,7 +347,8 @@ function render(){
   const tagTxt=p.managed===false?"MANUEL":p.manual?"MANUEL":EL+(p.hit?" · TP"+p.hit:"")+(p.scan?" · ✔ T3+Tarama":"");
   const tpTxt=(p.tp&&p.tp.length)?" · TP"+Math.min((p.hit||0)+1,3)+" "+fp(p.tp[p.hit]||p.tp[2]):"";
   const stTxt=p.stop?(" · stop "+fp(p.stop)):"";
-  return`<div class="pl"><span><b>${i.sym}</b>${OKX.on&&i.asym&&i.asym!==i.sym?` <span class="note">${esc(i.asym)}</span>`:""} <span class="tag up">${tagTxt}</span><span class="g">${fp(p.entry)} → ${fp(i.price)}${stTxt}${tpTxt}</span></span><b class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</b></div>`}).join("")||'<div class="note">Henüz yok.</div>';
+   const sizeTxt=` · miktar ${qtyFmt(p.units)} · açılış ${usd(p.units0*p.entry)} · kalan ${usd(p.units*i.price)}`;
+   return`<div class="pl"><span><b>${i.sym}</b>${OKX.on&&i.asym&&i.asym!==i.sym?` <span class="note">${esc(i.asym)}</span>`:""} <span class="tag up">${tagTxt}</span><span class="g">${fp(p.entry)} → ${fp(i.price)}${sizeTxt}${stTxt}${tpTxt}</span></span><b class="mono ${pl>=0?"up":"dn"}">${$f(pl)}</b></div>`}).join("")||'<div class="note">Henüz yok.</div>';
  const tabs=OKX.on?["Hepsi",...OKX_NAMES]:TABS;
  if(!tabs.includes(tab))tab="Hepsi";
  $("tabs").innerHTML=tabs.map(t=>`<button class="${t===tab?"on":""}" data-t="${t}">${t}${t==="Açık"?" ("+held.length+")":t==="ABD Hisse"&&OKX.on?" ("+S.I.filter(i=>i.g===t).length+")":""}</button>`).join("");
@@ -1089,7 +1092,8 @@ async function load(){
  catch(e){say("Bulut cüzdanı okunamadı. GitHub'da OKX Sanal Bot henüz çalışmamış olabilir.");return}
  if(!OKX.on&&!connecting){connecting=true;try{await document.getElementById("aPub").onclick()}catch(e){}connecting=false}
  if(data.history.length){const old=JSON.parse(localStorage.getItem("cl-seen")||"[]"),fresh=logged?data.history.filter(h=>!old.includes(h)):data.history.slice(-15);logged=true;
-  for(const h of fresh){const w=h.split(" "),buy=w[2]==="AL";log(w[2],w[3],buy?"@ "+w[4]:w[w.length-1],"Bulut · "+w[0]+" "+w[1]+(buy?" alış fiyatı "+w[4]:" "+w.slice(4,-1).join(" ")),buy||w[w.length-1][0]==="+"?"up":"dn")}
+  for(const h of fresh){const w=h.split(" "),buy=w[2]==="AL",p=buy&&data.pos?.[w[3]],units=Number(w[5])||p?.units0||0,notional=Number(w[6])||units*Number(w[4]||0);
+   log(w[2],w[3],buy?(notional?usd(notional):"@ "+w[4]):w[w.length-1],"Bulut · "+w[0]+" "+w[1]+(buy?" alış "+w[4]+(units?` · miktar ${qtyFmt(units)} · tutar ${usd(notional)}`:""):" "+w.slice(4,-1).join(" ")),buy||w[w.length-1][0]==="+"?"up":"dn")}
   localStorage.setItem("cl-seen",JSON.stringify(data.history))}
  if(tok()){const sc=JSON.parse(localStorage.getItem("screener")||"{}"),v=id=>+document.getElementById(id).value;
   const want={entry:localStorage.getItem("etf")==="5m"?"5m":"15m",per:v("per")||7,fac:v("fac")||.7,conf:v("conf")||3,formula:sc.f||"",ftf:sc.tf||"1H",fbot:!!sc.bot};
