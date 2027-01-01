@@ -1056,7 +1056,9 @@ function apply(){
  let missing=0;
  for(const[sym,p]of Object.entries(s.pos)){const I=S.I.find(i=>i.asym===sym);if(!I){missing+=(p.now-p.entry)*p.units;continue}
   I.pos={entry:p.entry,units:p.units,units0:p.units0,stop:p.stop,tp:p.tp,hit:p.hit,pnl:p.pnl,scan:p.scan};if(!(I.price>0)||!I.clSeen){I.price=p.now;I.clSeen=true}}
- S.bal=s.bal+missing;S.n=s.n;S.w=s.w;S.l=s.n-s.w;S.vol=0;OKX.cash=S.bal;OKX.equity=equity();
+ const recordedVolume=Number(s.vol);
+ const openVolume=Object.values(s.pos).reduce((total,p)=>total+(p.units0||p.units||0)*p.entry,0);
+ S.bal=s.bal+missing;S.n=s.n;S.w=s.w;S.l=s.n-s.w;S.vol=Number.isFinite(recordedVolume)?recordedVolume:openVolume;OKX.cash=S.bal;OKX.equity=equity();
  buttons();const v=equity();if(S.eq[S.eq.length-1]!==v)S.eq.push(v);S.peak=Math.max(S.peak,v);S.dd=Math.max(S.dd,(S.peak-v)/S.peak);render()}
 const API="https://api.github.com/repos/Smert92/pyhton-mini-app-merttrading/contents/";
 const tok=()=>localStorage.getItem("gh-token")||"",note=t=>document.getElementById("clMsg").textContent=t;

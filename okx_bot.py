@@ -114,7 +114,19 @@ def load():
     if os.path.exists(FILE):
         with open(FILE) as f:
             return json.load(f)
-    return {"bal": START, "pos": {}, "last": {}, "n": 0, "w": 0, "history": []}
+    return {"bal": START, "pos": {}, "last": {}, "n": 0, "w": 0, "vol": 0.0, "history": []}
+
+
+def ensure_volume(s):
+    if "vol" not in s:
+        s["vol"] = sum(
+            float(p.get("units0", p.get("units", 0))) * float(p.get("entry", 0))
+            for p in s.get("pos", {}).values()
+        )
+
+
+def add_volume(s, price, units):
+    s["vol"] = float(s.get("vol", 0)) + float(price) * float(units)
 
 
 def stamp():  # Türkiye saati
@@ -125,6 +137,7 @@ def sell(s, sym, price, qty, why):
     p = s["pos"][sym]
     pnl = (price - p["entry"]) * qty - (price + p["entry"]) * qty * FEE
     s["bal"] += pnl
+    add_volume(s, price, qty)
     p["pnl"] += pnl
     p["units"] -= qty
     if p["units"] <= p["units0"] * 1e-9:
@@ -147,8 +160,9 @@ def run():
     s, c = load(), control()
     reset = int(c.get("reset", 0))
     if reset > s.get("reset_id", 0):  # uygulamadan sıfırlama komutu
-        s = {"bal": START, "pos": {}, "last": {}, "n": 0, "w": 0, "history": [], "reset_id": reset}
+        s = {"bal": START, "pos": {}, "last": {}, "n": 0, "w": 0, "vol": 0.0, "history": [], "reset_id": reset}
         print("SIFIRLANDI")
+    ensure_volume(s)
     s["paused"] = bool(c.get("paused"))  # duraklatılınca yalnız yeni alış durur
     entry = c.get("entry") if c.get("entry") in ("5m", "15m") else ENTRY
     CFG.update(per=int(c.get("per") or 7), fac=float(c.get("fac") or 0.7), conf=int(c.get("conf") or 3))
@@ -211,6 +225,7 @@ def run():
             units = min(s["bal"] * RISK / sd, s["bal"] * LEV / MAXP / price)
             s["pos"][sym] = {"entry": price, "units": units, "units0": units, "stop": price - sd, "hit": 0, "pnl": 0.0, "scan": "Takipçi" if rule else "",
                              "tp": [price * m for m in (1.015, 1.03, 1.045)]}
+            add_volume(s, price, units)
             s["last"][sym] = x["flip"]
             info["alinan"] += 1
             s["history"] = (s["history"] + [f"{stamp()} AL {sym} {price}"])[-60:]
