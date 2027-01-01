@@ -1,20 +1,43 @@
 {
  "bal": 1000.0,
- "pos": {},
- "last": {},
+ "pos": {
+  "CNPY-USDT-SWAP": {
+   "entry": 0.06607,
+   "units": 1402.8659173799965,
+   "units0": 1402.8659173799965,
+   "stop": 0.06250586750661244,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "entry_ts": 1798828710280,
+   "exit_checked_at": 1798828710280,
+   "atr": 0.0023760883289250414,
+   "tp": [
+    0.06963413249338757,
+    0.07319826498677513,
+    0.0767623974801627
+   ],
+   "now": 0.06607
+  }
+ },
+ "last": {
+  "CNPY-USDT-SWAP": 1798804800000
+ },
  "n": 0,
  "w": 0,
- "vol": 0.0,
- "history": [],
+ "vol": 92.68735116129638,
+ "history": [
+  "01.01 21:38 AL CNPY-USDT-SWAP 0.06607"
+ ],
  "reset_id": 1798828500,
- "paused": true,
+ "paused": false,
  "equity": 1000.0,
- "updated": 1798828561,
+ "updated": 1798828802,
  "info": {
-  "buyuk": 0,
-  "sinyal": 0,
-  "formul": 0,
-  "alinan": 0,
+  "buyuk": 334,
+  "sinyal": 33,
+  "formul": 1,
+  "alinan": 1,
   "formulAcik": true,
   "ftf": "2H"
  }
