@@ -11,7 +11,8 @@ START_BALANCE = 1000.0
 MAX_POSITIONS = 8
 RISK = 0.005
 LEVERAGE = 5
-BATCH_SIZE = 200
+BATCH_SIZE = 40
+SCAN_UNIVERSE = 200
 
 
 def stamp():
@@ -26,10 +27,11 @@ def to_python(value):
 
 async def js_json(url):
     options = to_js({"headers": {"User-Agent": "merttrading-cloudflare-bot"}})
-    response = await fetch(url, options)
+    primary_url = url.replace("https://www.okx.com/", "https://aws.okx.com/", 1)
+    response = await fetch(primary_url, options)
     if not response.ok:
-        fallback_url = url.replace("https://www.okx.com/", "https://aws.okx.com/", 1)
-        if fallback_url != url:
+        fallback_url = primary_url.replace("https://aws.okx.com/", "https://www.okx.com/", 1)
+        if fallback_url != primary_url:
             response = await fetch(fallback_url, options)
     if not response.ok:
         detail = to_python(await response.text())
@@ -206,7 +208,7 @@ class Default(WorkerEntrypoint):
         candidates = sorted(
             ticks,
             key=lambda symbol: -float(ticks[symbol].get("volCcy24h") or 0),
-        )
+        )[:SCAN_UNIVERSE]
 
         for symbol in list(wallet["pos"]):
             position = wallet["pos"][symbol]
