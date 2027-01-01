@@ -1,5 +1,6 @@
 import json
 import time
+import traceback
 
 from js import fetch
 from workers import Response, WorkerEntrypoint
@@ -137,6 +138,15 @@ class Default(WorkerEntrypoint):
         })
 
     async def scheduled(self, controller, env, ctx):
+        print("CLOUD_CRON_START", str(controller.cron))
+        try:
+            await self._run_scheduled(env)
+        except Exception:
+            print("CLOUD_CRON_EXCEPTION")
+            traceback.print_exc()
+            raise
+
+    async def _run_scheduled(self, env):
         wallet = await kv_get(env.BOT_KV, "bot_wallet", {
             "bal": START_BALANCE,
             "pos": {},
@@ -145,6 +155,7 @@ class Default(WorkerEntrypoint):
             "w": 0,
             "history": [],
         })
+        print("CLOUD_CRON_WALLET_LOADED")
         control = await kv_get(env.BOT_KV, "bot_control", {})
 
         if int(control.get("reset", 0)) > int(wallet.get("reset_id", 0)):
@@ -160,8 +171,10 @@ class Default(WorkerEntrypoint):
 
         wallet["paused"] = bool(control.get("paused"))
         cursor = int(await kv_get(env.BOT_KV, "scan_cursor", 0))
+        print("CLOUD_CRON_CONTROL_LOADED")
 
         ticker_data = await js_json("https://www.okx.com/api/v5/market/tickers?instType=SPOT")
+        print("CLOUD_CRON_TICKERS_FETCHED")
         ticks = {}
         if ticker_data.get("code") == "0":
             for item in ticker_data["data"]:
@@ -254,3 +267,4 @@ class Default(WorkerEntrypoint):
             2,
         )
         await kv_put(env.BOT_KV, "bot_wallet", wallet)
+        print("CLOUD_CRON_WALLET_SAVED")
