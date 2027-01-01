@@ -135,6 +135,15 @@ def risk_levels(price, atr):
     return stop_distance, targets
 
 
+def apply_risk_levels(position, atr):
+    entry = float(position["entry"])
+    stop_distance, targets = risk_levels(entry, atr)
+    if not 0 < stop_distance < entry:
+        return False
+    position.update(atr=atr, stop=entry - stop_distance, tp=targets)
+    return True
+
+
 def stamp():  # Türkiye saati
     return time.strftime("%d.%m %H:%M", time.gmtime(time.time() + 3 * 3600))
 
@@ -182,6 +191,8 @@ def run():
     for sym in list(s["pos"]):
         try:
             p, x = s["pos"][sym], engine(sym, entry)
+            if x and "atr" not in p:
+                apply_risk_levels(p, x["atr"])
             price = float(ticks[sym]["last"])
             why = ("stop" if price <= p["stop"] else "EMA21" if x and x["c"] < x["em"]
                    else "T3 SAT" if x and x["state"] == -1 else "")
@@ -227,12 +238,15 @@ def run():
                 if len(rows) < 40 or not formula(rule, rows):
                     continue
             info["formul"] += 1
-            sd, targets = risk_levels(price, x["atr"])
-            if not 0 < sd < price:
+            position = {"entry": price, "units": 0, "units0": 0, "stop": 0, "hit": 0, "pnl": 0.0, "scan": "Takipçi" if rule else ""}
+            if not apply_risk_levels(position, x["atr"]):
                 continue
+            sd = price - position["stop"]
             units = min(s["bal"] * RISK / sd, s["bal"] * LEV / MAXP / price)
-            s["pos"][sym] = {"entry": price, "units": units, "units0": units, "stop": price - sd, "hit": 0, "pnl": 0.0, "scan": "Takipçi" if rule else "",
-                             "tp": targets}
+            if units <= 0:
+                continue
+            position["units"] = position["units0"] = units
+            s["pos"][sym] = position
             add_volume(s, price, units)
             s["last"][sym] = x["flip"]
             info["alinan"] += 1
