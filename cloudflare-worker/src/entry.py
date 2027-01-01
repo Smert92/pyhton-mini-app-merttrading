@@ -110,7 +110,7 @@ def engine(rows):
 
 
 class Default(WorkerEntrypoint):
-    async def fetch(self, request, env):
+    async def fetch(self, request):
         path = str(request.url).split("?", 1)[0].split("//", 1)[-1].split("/", 1)
         route = "/" + path[1] if len(path) > 1 else "/"
 
@@ -119,7 +119,7 @@ class Default(WorkerEntrypoint):
                 "headers": {"content-type": "application/json"},
             })
 
-        wallet = await kv_get(env.BOT_KV, "bot_wallet", {
+        wallet = await kv_get(self.env.BOT_KV, "bot_wallet", {
             "bal": START_BALANCE,
             "pos": {},
             "last": {},
@@ -127,7 +127,7 @@ class Default(WorkerEntrypoint):
             "w": 0,
             "history": [],
         })
-        control = await kv_get(env.BOT_KV, "bot_control", {})
+        control = await kv_get(self.env.BOT_KV, "bot_control", {})
         wallet["paused"] = bool(control.get("paused"))
         return Response(json.dumps(wallet, ensure_ascii=False), {
             "headers": {
@@ -137,10 +137,10 @@ class Default(WorkerEntrypoint):
             },
         })
 
-    async def scheduled(self, controller, env, ctx):
+    async def scheduled(self, controller, env=None, ctx=None):
         print("CLOUD_CRON_START", str(controller.cron))
         try:
-            await self._run_scheduled(env)
+            await self._run_scheduled(self.env)
         except Exception:
             print("CLOUD_CRON_EXCEPTION")
             traceback.print_exc()
