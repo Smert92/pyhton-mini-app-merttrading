@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "merttrading-bot",
+  "main": "src/entry.py",
+  "compatibility_date": "2025-11-02",
+  "compatibility_flags": ["python_workers"],
+  "account_id": "56db84de2d6a02c1e9a416b7c2cf6cc3",
+  "triggers": {
+    "crons": ["*/1 * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "BOT_KV",
+      "id": "43ce2d0ddcc942b79d7731c107e83ffe"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

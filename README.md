@@ -14,6 +14,9 @@ Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
 
 Ayarlar tarayıcıda (`localStorage`) saklanır ve `sw.js` sayesinde çevrimdışı açılışta son arayüz ile son `news.json` verisi kullanılır.
 
+## Cloudflare Worker (deneysel)
+Cloudflare bot Worker'ı `cloudflare-worker/` altında tutulur. Depo ayarlarında `CLOUDFLARE_API_TOKEN` adlı Actions secret eklendikten sonra **Actions → Deploy Cloudflare Worker → Run workflow** ile manuel deploy başlatılabilir. Worker sanal işlem yapar; gerçek OKX emri göndermez. Bu deneysel Worker henüz PWA arayüzündeki GitHub cüzdan kontrolünün yerine geçmez.
+
 ## Strateji
 - **T3 Girdileri:** Periyot `7`, faktör `0.7`, onay `3` mum.
 - **Tek işlem zaman dilimi:** Pozisyonlar yalnızca **15 dk** zaman diliminde açılır (1S, 2S ve G'de ayrı pozisyon açılmaz).
