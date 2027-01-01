@@ -1,20 +1,57 @@
 {
  "bal": 1000.0,
- "pos": {},
- "last": {},
+ "pos": {
+  "DGAI-USDT-SWAP": {
+   "entry": 0.7869,
+   "units": 423.6031685517008,
+   "units0": 423.6031685517008,
+   "stop": 0.7750965000000001,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.7987035,
+    0.8105070000000001,
+    0.8223104999999999
+   ],
+   "now": 0.7869
+  },
+  "PENGU-USDT": {
+   "entry": 0.003748,
+   "units": 88936.32159373889,
+   "units0": 88936.32159373889,
+   "stop": 0.00369178,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.0038042199999999997,
+    0.00386044,
+    0.00391666
+   ],
+   "now": 0.003748
+  }
+ },
+ "last": {
+  "DGAI-USDT-SWAP": 1798823400000,
+  "PENGU-USDT": 1798823100000
+ },
  "n": 0,
  "w": 0,
- "vol": 0.0,
- "history": [],
+ "vol": 666.6666666666667,
+ "history": [
+  "01.01 20:17 AL DGAI-USDT-SWAP 0.7869",
+  "01.01 20:17 AL PENGU-USDT 0.003748"
+ ],
  "reset_id": 1798823556,
- "paused": true,
+ "paused": false,
  "equity": 1000.0,
- "updated": 1798823675,
+ "updated": 1798823931,
  "info": {
-  "buyuk": 0,
-  "sinyal": 0,
-  "formul": 0,
-  "alinan": 0,
+  "buyuk": 332,
+  "sinyal": 162,
+  "formul": 2,
+  "alinan": 2,
   "formulAcik": true,
   "ftf": "2H"
  }
