@@ -28,7 +28,14 @@ async def js_json(url):
     options = to_js({"headers": {"User-Agent": "merttrading-cloudflare-bot"}})
     response = await fetch(url, options)
     if not response.ok:
-        raise RuntimeError("OKX request failed: " + str(response.status))
+        fallback_url = url.replace("https://www.okx.com/", "https://aws.okx.com/", 1)
+        if fallback_url != url:
+            response = await fetch(fallback_url, options)
+    if not response.ok:
+        detail = to_python(await response.text())
+        raise RuntimeError(
+            f"OKX request failed: {response.status} {str(detail)[:200]}"
+        )
     return to_python(await response.json())
 
 
