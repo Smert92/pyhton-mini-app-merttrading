@@ -8,5 +8,13 @@
  "reset_id": 1798807936,
  "paused": true,
  "equity": 1000.0,
- "updated": 1798808023
+ "updated": 1798808087,
+ "info": {
+  "buyuk": 0,
+  "sinyal": 0,
+  "formul": 0,
+  "alinan": 0,
+  "formulAcik": true,
+  "ftf": "2H"
+ }
 }
