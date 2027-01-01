@@ -3,12 +3,12 @@
 AL: 2S ve 1S T3(7,0.7) AL + giriş diliminde T3 AL (3. mum) ve EMA21 üstü.
 SAT: giriş diliminde EMA21 altı kapanış / T3 SAT (3. mum) / fiyat %1.5 stop.
 Hedef: +%1.5 / +%3 / +%4.5 -> %33 / %33 / %34. Durum bot_wallet.json dosyasında tutulur."""
-import ast, json, os, threading, time, urllib.request
+import ast, json, math, os, threading, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 LOCK = threading.Lock()
 
-ENTRY, MAXP, RISK, LEV, FEE, SCAN = "15m", 8, 0.005, 5, 0.0006, 1200  # ENTRY: "5m" ya da "15m"
+ENTRY, FEE, SCAN = "15m", 0.0006, 1200  # ENTRY: "5m" ya da "15m"
 FILE, START = "bot_wallet.json", 1000.0
 CONTROL = "bot_control.json"
 
@@ -129,6 +129,26 @@ def add_volume(s, price, units):
     s["vol"] = float(s.get("vol", 0)) + float(price) * float(units)
 
 
+def allocation_percent(value):
+    try:
+        percent = float(value)
+    except (TypeError, ValueError):
+        return 25.0
+    if not math.isfinite(percent):
+        return 25.0
+    return max(5.0, min(100.0, percent))
+
+
+def position_limit(percent):
+    return max(1, int(100 / percent))
+
+
+def position_units(balance, percent, price):
+    if price <= 0:
+        return 0.0
+    return max(0.0, balance) * percent / 100 / price
+
+
 def risk_levels(price, atr):
     stop_distance = atr * 1.5
     targets = [price + atr * multiple for multiple in (1.5, 3, 4.5)]
@@ -209,6 +229,8 @@ def run():
     ensure_volume(s)
     s["paused"] = bool(c.get("paused"))  # duraklatılınca yalnız yeni alış durur
     entry = c.get("entry") if c.get("entry") in ("5m", "15m") else ENTRY
+    allocation = allocation_percent(c.get("allocation", 25))
+    max_positions = position_limit(allocation)
     CFG.update(per=int(c.get("per") or 7), fac=float(c.get("fac") or 0.7), conf=int(c.get("conf") or 3))
     rule = c.get("formula") if c.get("fbot") else ""
     ftf = c.get("ftf") if c.get("ftf") in ("1D", "4H", "2H", "1H", "30m", "15m", "5m") else "1H"
@@ -242,13 +264,20 @@ def run():
             return False
 
     top = sorted(ticks, key=lambda i: -volume(ticks[i]))[:SCAN]
-    if s["paused"] or len(s["pos"]) >= MAXP:
+    if s["paused"] or len(s["pos"]) >= max_positions:
         top = []
     with ThreadPoolExecutor(8) as pool:
         top = [sym for sym, good in zip(top, pool.map(big, top)) if good]
-    info = {"buyuk": len(top), "sinyal": 0, "formul": 0, "alinan": 0}
+    info = {
+        "buyuk": len(top),
+        "sinyal": 0,
+        "formul": 0,
+        "alinan": 0,
+        "allocation": allocation,
+        "maxPositions": max_positions,
+    }
     for sym in top:
-        if s["paused"] or len(s["pos"]) >= MAXP:
+        if s["paused"] or len(s["pos"]) >= max_positions:
             break
         if sym in s["pos"]:
             continue
@@ -269,8 +298,7 @@ def run():
                         "entry_ts": now_ms, "exit_checked_at": now_ms}
             if not apply_risk_levels(position, x["atr"]):
                 continue
-            sd = price - position["stop"]
-            units = min(s["bal"] * RISK / sd, s["bal"] * LEV / MAXP / price)
+            units = position_units(s["bal"], allocation, price)
             if units <= 0:
                 continue
             position["units"] = position["units0"] = units

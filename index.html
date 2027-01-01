@@ -184,6 +184,7 @@ select,input[type=number]{padding:9px 8px;font-size:16px}
   <div class="set">
   <div><label>İşlem başı risk: <b id="rv">0.5</b>%</label><input type="range" id="risk" min="0.25" max="3" step="0.25" value="0.5"></div>
   <div><label>Maks. açık pozisyon: <b id="mv">8</b></label><input type="range" id="maxp" min="1" max="24" step="1" value="8"></div>
+  <div><label>Bulut botu · cüzdan payı/pozisyon: <b id="av">25</b>%</label><input type="range" id="allocation" min="5" max="100" step="5" value="25"><span class="note" id="allocNote">Her işlem %25 · en fazla 4 açık pozisyon · GitHub anahtarıyla eşitlenir</span></div>
   <div><label>T3 periyot</label><input type="number" id="per" value="7" min="2" max="50"></div>
   <div><label>T3 faktör</label><input type="number" id="fac" value="0.7" min="0.1" max="1" step="0.1"></div>
   <div><label>Onay mum sayısı</label><input type="number" id="conf" value="3" min="1" max="10"></div>
@@ -663,13 +664,14 @@ $("aLogin").onclick=async()=>{const c={k:$("aKey").value.trim(),s:$("aSec").valu
 $("aOut").onclick=okxLogout;
 $("aRef").onclick=()=>syncOkxData();
 const CFG_KEY="mtab_settings_v2-t3-7";
-const CFG_VALS=["risk","maxp","per","fac","conf","mkt","spd","nstop"];
+const CFG_VALS=["risk","maxp","allocation","per","fac","conf","mkt","spd","nstop"];
 const CFG_CHK=["newson","live","follow"];
 function saveCfg(){try{const c={univ:[...univ]};CFG_VALS.forEach(k=>c[k]=$(k).value);CFG_CHK.forEach(k=>c[k]=$(k).checked);localStorage.setItem(CFG_KEY,JSON.stringify(c))}catch{}}
 function loadCfg(){try{const raw=localStorage.getItem(CFG_KEY);if(!raw)return;const c=JSON.parse(raw);if(Array.isArray(c.univ)){const ok=c.univ.filter(k=>Object.prototype.hasOwnProperty.call(PL,k)).slice(0,3);if(ok.length)univ=new Set(ok)}
  CFG_VALS.forEach(k=>{if(c[k]!==undefined&&$(k))$(k).value=String(c[k])});
  CFG_CHK.forEach(k=>{if(typeof c[k]==="boolean"&&$(k))$(k).checked=c[k]});
- $("rv").textContent=$("risk").value;$("mv").textContent=$("maxp").value}catch{}}
+ $("rv").textContent=$("risk").value;$("mv").textContent=$("maxp").value;$("av").textContent=$("allocation").value;updateAllocationNote()}catch{}}
+function updateAllocationNote(){const percent=+$("allocation").value||25;$("allocNote").textContent=`Her işlem %${percent} · en fazla ${Math.max(1,Math.floor(100/percent))} açık pozisyon · GitHub anahtarıyla eşitlenir`}
 function updateNet(){const nc=$("netchip");if(!nc)return;const onl=navigator.onLine!==false;nc.classList.toggle("off",!onl);nc.innerHTML='<i class="dot"></i>'+(onl?"CANLI AKIŞ":"ÇEVRİMDIŞI")}
 addEventListener("online",()=>{updateNet();pollNews();if(OKX.on)syncOkxTickers()});
 addEventListener("offline",updateNet);
@@ -690,6 +692,7 @@ $("spd").onchange=()=>{saveCfg();if(S.run&&!OKX.on){stop();start()}};
 ["nstop","live","follow"].forEach(i=>$(i).onchange=()=>{saveCfg();if(i==="live")pollNews()});
 $("newson").onchange=()=>{saveCfg();render()};
 $("maxp").oninput=()=>{$("mv").textContent=$("maxp").value;saveCfg();render()};
+$("allocation").oninput=()=>{$("av").textContent=$("allocation").value;updateAllocationNote();saveCfg()};
 $("risk").oninput=()=>{$("rv").textContent=$("risk").value;saveCfg()};
 function selectInstrument(sym){sel=sym;render();if(OKX.on)syncOkxCandles()}
 $("tb").onclick=e=>{const r=e.target.closest("tr[data-s]");if(r)selectInstrument(r.dataset.s)};
@@ -1075,7 +1078,7 @@ async function command(change){
  try{const f=await gh("bot_control.json"),next={...dec(f),...change,updated:Math.floor(Date.now()/1000)};
   await gh("bot_control.json",{method:"PUT",body:JSON.stringify({message:"bot komutu",content:btoa(JSON.stringify(next)),sha:f.sha})});
   ctl=next;
-  if(change.reset){const resetId=change.reset;data={...data,bal:1000,eq:[1000],peak:1000,dd:0,pos:{},n:0,w:0,l:0,vol:0,reset_id:resetId,paused:!!next.paused,updated:next.updated,history:[],info:{buyuk:0,sinyal:0,formul:0,alinan:0,formulAcik:!!next.fbot,ftf:next.ftf||"2H"}};
+  if(change.reset){const resetId=change.reset,allocation=Number(next.allocation)||25;data={...data,bal:1000,eq:[1000],peak:1000,dd:0,pos:{},n:0,w:0,l:0,vol:0,reset_id:resetId,paused:!!next.paused,updated:next.updated,history:[],info:{buyuk:0,sinyal:0,formul:0,alinan:0,formulAcik:!!next.fbot,ftf:next.ftf||"2H",allocation,maxPositions:Math.max(1,Math.floor(100/allocation))}};
    seen=resetId;apply()}
   else if(typeof change.paused==="boolean"){if(data)data.paused=change.paused;apply()}
   buttons();note(change.reset?"Sıfırlama uygulandı.":"Komut uygulandı.")}catch(e){note(e.message)}}
@@ -1096,9 +1099,9 @@ async function load(){
    log(w[2],w[3],buy?(notional?usd(notional):"@ "+w[4]):w[w.length-1],"Bulut · "+w[0]+" "+w[1]+(buy?" alış "+w[4]+(units?` · miktar ${qtyFmt(units)} · tutar ${usd(notional)}`:""):" "+w.slice(4,-1).join(" ")),buy||w[w.length-1][0]==="+"?"up":"dn")}
   localStorage.setItem("cl-seen",JSON.stringify(data.history))}
  if(tok()){const sc=JSON.parse(localStorage.getItem("screener")||"{}"),v=id=>+document.getElementById(id).value;
-  const want={entry:localStorage.getItem("etf")==="5m"?"5m":"15m",per:v("per")||7,fac:v("fac")||.7,conf:v("conf")||3,formula:sc.f||"",ftf:sc.tf||"1H",fbot:!!sc.bot};
+  const want={entry:localStorage.getItem("etf")==="5m"?"5m":"15m",allocation:v("allocation")||25,per:v("per")||7,fac:v("fac")||.7,conf:v("conf")||3,formula:sc.f||"",ftf:sc.tf||"1H",fbot:!!sc.bot};
   if(Object.keys(want).some(k=>ctl[k]!==want[k]))command(want)}
- say(`Bot son çalışma ${new Date(data.updated*1000).toLocaleString("tr-TR")}<br>${data.info?`Son tur: 2S+1S AL ${data.info.buyuk} · giriş sinyali ${data.info.sinyal} · ${data.info.formulAcik?"formül ("+data.info.ftf+") "+data.info.formul:"formül kapalı"} · alınan ${data.info.alinan}`:"Bot dosyası eski: okx_bot.py güncellenmeli."}<br>${data.history.slice(-4).reverse().map(esc).join("<br>")||"Henüz işlem yok."}`);apply()}
+ say(`Bot son çalışma ${new Date(data.updated*1000).toLocaleString("tr-TR")}<br>${data.info?`Son tur: 2S+1S AL ${data.info.buyuk} · giriş sinyali ${data.info.sinyal} · ${data.info.formulAcik?"formül ("+data.info.ftf+") "+data.info.formul:"formül kapalı"} · pay %${data.info.allocation??25} · en fazla ${data.info.maxPositions??4} pozisyon · alınan ${data.info.alinan}`:"Bot dosyası eski: okx_bot.py güncellenmeli."}<br>${data.history.slice(-4).reverse().map(esc).join("<br>")||"Henüz işlem yok."}`);apply()}
 const chk=document.getElementById("clOn");chk.checked=ON;
 chk.onchange=()=>{localStorage.setItem("cloud",chk.checked?"1":"0");location.reload()};
 setTimeout(load,2500);setInterval(load,30000);setInterval(apply,5000);

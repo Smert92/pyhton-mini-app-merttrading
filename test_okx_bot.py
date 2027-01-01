@@ -2,8 +2,11 @@ import unittest
 
 from okx_bot import (
     apply_risk_levels,
+    allocation_percent,
     ensure_volume,
     manage_position,
+    position_limit,
+    position_units,
     risk_levels,
     sell,
 )
@@ -49,6 +52,18 @@ class WalletVolumeTests(unittest.TestCase):
 
         self.assertEqual(stop_distance, 3)
         self.assertEqual(targets, [103, 106, 109])
+
+    def test_wallet_allocation_defaults_to_four_equal_positions(self):
+        allocation = allocation_percent(25)
+
+        self.assertEqual(position_limit(allocation), 4)
+        self.assertEqual(position_units(1000, allocation, 10) * 10, 250)
+
+    def test_allocation_is_clamped_and_invalid_values_use_default(self):
+        self.assertEqual(allocation_percent(0), 5)
+        self.assertEqual(allocation_percent(110), 100)
+        self.assertEqual(allocation_percent("invalid"), 25)
+        self.assertEqual(allocation_percent(float("nan")), 25)
 
     def test_existing_position_can_be_migrated_to_atr_levels(self):
         position = {"entry": 100, "stop": 98.5, "tp": [101.5, 103, 104.5]}

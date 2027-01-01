@@ -15,7 +15,7 @@ Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
 Ayarlar tarayıcıda (`localStorage`) saklanır ve `sw.js` sayesinde çevrimdışı açılışta son arayüz ile son `news.json` verisi kullanılır.
 
 ## Cloudflare sunucusu
-Sanal bot GitHub Actions'ta çalışır; cüzdanı ve haber arşivini `CLOUDFLARE_API_TOKEN` Actions secret'ıyla Cloudflare KV'ye aktarır. Cloudflare Worker, PWA'ya `/bot` ve `/news` uç noktalarından bu verileri sunar; `/health` çalışma durumunu gösterir. Worker'ı güncellemek için **Actions → Deploy Cloudflare Worker → Run workflow** çalıştırın. Bot sanal işlem yapar ve OKX'e gerçek emir göndermez. Başlatma/duraklatma/sıfırlama kontrolleri GitHub cüzdan kontrolünde kalır.
+Sanal bot GitHub Actions'ta çalışır; cüzdanı ve haber arşivini `CLOUDFLARE_API_TOKEN` Actions secret'ıyla Cloudflare KV'ye aktarır. Cloudflare Worker, PWA'ya `/bot` ve `/news` uç noktalarından bu verileri sunar; `/health` çalışma durumunu gösterir. Parametreler'deki **Bulut botu · cüzdan payı/pozisyon** ayarı işlem başına kullanılacak cüzdan yüzdesini belirler; varsayılan `%25` ile en fazla dört pozisyon açılır. Worker'ı güncellemek için **Actions → Deploy Cloudflare Worker → Run workflow** çalıştırın. Bot sanal işlem yapar ve OKX'e gerçek emir göndermez. Başlatma/duraklatma/sıfırlama kontrolleri GitHub cüzdan kontrolünde kalır.
 
 ## Strateji
 - **T3 Girdileri:** Periyot `7`, faktör `0.7`, onay `3` mum.
