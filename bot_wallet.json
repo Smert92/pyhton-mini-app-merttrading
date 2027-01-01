@@ -14,7 +14,7 @@
     0.07152320000000001,
     0.0725648
    ],
-   "now": 0.06944
+   "now": 0.06922
   },
   "POPCAT-USDT-SWAP": {
    "entry": 0.03046,
@@ -29,7 +29,7 @@
     0.0313738,
     0.031830699999999996
    ],
-   "now": 0.03046
+   "now": 0.03063
   },
   "QUANT-USDT-SWAP": {
    "entry": 116.6,
@@ -44,30 +44,47 @@
     120.098,
     121.84699999999998
    ],
-   "now": 116.6
+   "now": 116.5
+  },
+  "TIA-USDT-SWAP": {
+   "entry": 0.2664,
+   "units": 1251.2512512512512,
+   "units0": 1251.2512512512512,
+   "stop": 0.262404,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.270396,
+    0.274392,
+    0.278388
+   ],
+   "now": 0.2664
   }
  },
  "last": {
   "FARTCOIN-USDT-SWAP": 1798798500000,
   "POPCAT-USDT-SWAP": 1798786800000,
-  "QUANT-USDT-SWAP": 1798785000000
+  "QUANT-USDT-SWAP": 1798785000000,
+  "TIA-USDT-SWAP": 1798796700000
  },
  "n": 0,
  "w": 0,
  "history": [
   "01.01 16:05 AL FARTCOIN-USDT-SWAP 0.06944",
   "01.01 16:05 AL POPCAT-USDT-SWAP 0.03046",
-  "01.01 16:06 AL QUANT-USDT-SWAP 116.6"
+  "01.01 16:06 AL QUANT-USDT-SWAP 116.6",
+  "01.01 16:10 AL TIA-USDT-SWAP 0.2664"
  ],
  "reset_id": 1798808376,
  "paused": false,
- "equity": 1000.0,
- "updated": 1798808890,
+ "equity": 1000.52,
+ "updated": 1798809193,
  "info": {
   "buyuk": 562,
-  "sinyal": 107,
-  "formul": 3,
-  "alinan": 3,
+  "sinyal": 104,
+  "formul": 1,
+  "alinan": 1,
   "formulAcik": true,
   "ftf": "2H"
  }
