@@ -1071,7 +1071,11 @@ async function command(change){
  note("Komut gönderiliyor…");
  try{const f=await gh("bot_control.json"),next={...dec(f),...change,updated:Math.floor(Date.now()/1000)};
   await gh("bot_control.json",{method:"PUT",body:JSON.stringify({message:"bot komutu",content:btoa(JSON.stringify(next)),sha:f.sha})});
-  ctl=next;buttons();note("Komut kaydedildi. Bulut botu çalışınca uygulanır (genelde 1-5 dk).")}catch(e){note(e.message)}}
+  ctl=next;
+  if(change.reset){const resetId=change.reset;data={...data,bal:1000,eq:[1000],peak:1000,dd:0,pos:{},n:0,w:0,l:0,vol:0,reset_id:resetId,paused:!!next.paused,updated:next.updated,history:[],info:{buyuk:0,sinyal:0,formul:0,alinan:0,formulAcik:!!next.fbot,ftf:next.ftf||"2H"}};
+   seen=resetId;apply()}
+  else if(typeof change.paused==="boolean"){if(data)data.paused=change.paused;apply()}
+  buttons();note(change.reset?"Sıfırlama uygulandı.":"Komut uygulandı.")}catch(e){note(e.message)}}
 function buttons(){if(ON)document.getElementById("go").textContent=ctl.paused?"BAŞLAT":"DURAKLAT"}
 if(ON){
  document.getElementById("go").onclick=()=>command({paused:!ctl.paused});
