@@ -31,10 +31,16 @@ async def js_json(url):
 
 
 async def kv_get(kv, key, default):
-    value = await kv.get(key)
+    value = to_python(await kv.get(key))
     if value is None:
         return default
-    return json.loads(str(value))
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("utf-8")
+    if not isinstance(value, str):
+        raise TypeError(f"KV value for {key} must be a string")
+    if not value:
+        raise ValueError(f"KV value for {key} is empty")
+    return json.loads(value)
 
 
 async def kv_put(kv, key, value):
