@@ -40,8 +40,18 @@ jobs:
           while [ $SECONDS -lt $end ]; do
             git pull --rebase --quiet || true
             python okx_bot.py || echo "Tur başarısız"
+            curl --fail-with-body --silent --show-error \
+              --request PUT \
+              --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              --header "Content-Type: application/json" \
+              --data-binary @bot_wallet.json \
+              --output /dev/null \
+              "https://api.cloudflare.com/client/v4/accounts/56db84de2d6a02c1e9a416b7c2cf6cc3/storage/kv/namespaces/43ce2d0ddcc942b79d7731c107e83ffe/values/bot_wallet"
+            echo "Cloudflare KV cüzdanı güncellendi."
             git add bot_wallet.json
             git diff --cached --quiet || git commit -qm "bot cüzdanı"
             git pull --rebase --quiet && git push --quiet || echo "Kaydedilemedi"
             sleep 30
           done
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

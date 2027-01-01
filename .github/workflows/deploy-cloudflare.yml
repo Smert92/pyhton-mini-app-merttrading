@@ -2,12 +2,6 @@ name: Deploy Cloudflare Worker
 
 on:
   workflow_dispatch:
-    inputs:
-      capture_logs:
-        description: "Capture Worker logs for 75 seconds after deployment"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read
@@ -24,19 +18,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
-      - name: OKX erişimini GitHub runner üzerinden karşılaştır
-        if: inputs.capture_logs
-        continue-on-error: true
+      - name: Worker sağlık kontrolü
         run: |
-          curl --silent --show-error --max-time 15 \
-            --output /tmp/okx-probe.json \
-            --write-out "OKX HTTP status: %{http_code}\n" \
-            "https://www.okx.com/api/v5/market/tickers?instType=SPOT"
-          python3 -c 'import json; d=json.load(open("/tmp/okx-probe.json")); print("OKX API code:", d.get("code"), "message:", d.get("msg", ""))'
-
-      - name: Tanılama için Worker loglarını al
-        if: inputs.capture_logs
-        continue-on-error: true
-        run: timeout 75s npx --yes wrangler@4.177.0 tail merttrading-bot --config cloudflare-worker/wrangler.jsonc --format json || test "$?" -eq 124
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          curl --fail --silent --show-error \
+            "https://merttrading-bot.ptmertcansaka.workers.dev/health"

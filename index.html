@@ -434,14 +434,17 @@ async function pollNews(force){
    if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
    ingestLive(d);LIVE=true;LASTF=Date.now();render();return}
   if(force||!LASTF||Date.now()-LASTF>=180000){
-   try{const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
-    const r=await fetch("news.json?t="+Date.now(),{cache:"no-store",signal:c.signal});clearTimeout(to);
-    if(r.ok){const j=await r.json();if(j&&j.items&&j.items.length){LASTF=Date.now();
-     const age=Math.round(Math.max(0,Date.now()/1000-(j.updated||j.now))/60);if(j.generated)j.now=Date.now()/1000;
-     if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
-     const nn=ingestLive(j,true);LIVE=true;
-     parts.push(`Arşiv: ${j.feeds.filter(f=>f.ok).length}/${j.feeds.length} kanal · ${j.items.length} haber (+${nn}, ${age} dk)`)}else why="haber dosyası boş"}else why="HTTP "+r.status}
-   catch(e){why=String(e.message||e)}}
+   let j=null;
+   for(const url of ["https://merttrading-bot.ptmertcansaka.workers.dev/news?t="+Date.now(),"news.json?t="+Date.now()]){
+    const c=new AbortController(),to=setTimeout(()=>c.abort(),5000);
+    try{const r=await fetch(url,{cache:"no-store",signal:c.signal});if(r.ok){const candidate=await r.json();if(candidate&&candidate.items&&candidate.items.length){j=candidate;break}}
+     else why="HTTP "+r.status}catch(e){why=String(e.message||e)}finally{clearTimeout(to)}
+   }
+   if(j){LASTF=Date.now();const age=Math.round(Math.max(0,Date.now()/1000-(j.updated||j.now))/60);if(j.generated)j.now=Date.now()/1000;
+    if(!LIVE){S.I.forEach(i=>i.news=i.news.filter(x=>x.src));S.feed=S.feed.filter(x=>x.src);S.seen=new Set()}
+    const nn=ingestLive(j,true);LIVE=true;
+    parts.push(`Arşiv: ${j.feeds.filter(f=>f.ok).length}/${j.feeds.length} kanal · ${j.items.length} haber (+${nn}, ${age} dk)`)}
+  }
   if(force||!LASTD||Date.now()-LASTD>=90000){
    LASTD=Date.now();const dr=await fetchDirectLive();
    if(dr.items.length){
@@ -1036,7 +1039,7 @@ window.SCR.run=run;
 </script>
 <script>
 (()=>{
-const URL_="https://raw.githubusercontent.com/Smert92/pyhton-mini-app-merttrading/main/bot_wallet.json";
+const URL_="https://merttrading-bot.ptmertcansaka.workers.dev/bot";
 let ON=localStorage.getItem("cloud")!=="0",data=null,connecting=false;
 const box=document.createElement("div");box.className="pn";box.innerHTML='<div class="ph"><span>Bulut botu</span></div><label style="display:block;margin:6px 0"><input type="checkbox" id="clOn"> Uygulama cüzdanı = bulut botu (widget ile aynı)</label><div id="clBody" class="note"></div><details><summary class="note">Başlat / Sıfırla yetkisi (GitHub anahtarı)</summary><input id="clTok" type="password" placeholder="github_pat_…" autocomplete="off" style="width:100%;font-size:14px;padding:8px"><button type="button" id="clSave" class="inst" style="padding:6px 12px">Kaydet</button></details><div id="clMsg" style="color:#ffb347"></div>';
 const eq=document.getElementById("p-eq");eq.parentNode.insertBefore(box,eq.parentNode.firstChild);
@@ -1074,8 +1077,8 @@ if(ON){
 document.getElementById("clSave").onclick=()=>{const v=document.getElementById("clTok").value.trim();v?localStorage.setItem("gh-token",v):localStorage.removeItem("gh-token");document.getElementById("clTok").value="";note(v?"Anahtar kaydedildi.":"Anahtar silindi.");load()};
 async function load(){
  if(!ON){say("Kapalı: telefon kendi cüzdanıyla işlem yapıyor.");return}
- try{if(tok()){data=dec(await gh("bot_wallet.json"));ctl=dec(await gh("bot_control.json"))}
-  else{const r=await fetch(URL_+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;data=await r.json();ctl={paused:data.paused}}
+ try{const r=await fetch(URL_+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("Cloudflare cüzdan API hatası "+r.status);data=await r.json();
+  if(tok())ctl=dec(await gh("bot_control.json"));else ctl={paused:data.paused}
   if(seen!==null&&seen!==(data.reset_id||0)){S.eq=[1000];S.peak=1000;S.dd=0;note("Bulut cüzdanı sıfırlandı.")}seen=data.reset_id||0;buttons()}
  catch(e){say("Bulut cüzdanı okunamadı. GitHub'da OKX Sanal Bot henüz çalışmamış olabilir.");return}
  if(!OKX.on&&!connecting){connecting=true;try{await document.getElementById("aPub").onclick()}catch(e){}connecting=false}

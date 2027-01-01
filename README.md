@@ -14,8 +14,8 @@ Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
 
 Ayarlar tarayıcıda (`localStorage`) saklanır ve `sw.js` sayesinde çevrimdışı açılışta son arayüz ile son `news.json` verisi kullanılır.
 
-## Cloudflare Worker (deneysel)
-Cloudflare bot Worker'ı `cloudflare-worker/` altında tutulur. Depo ayarlarında `CLOUDFLARE_API_TOKEN` adlı Actions secret eklendikten sonra **Actions → Deploy Cloudflare Worker → Run workflow** ile manuel deploy başlatılabilir. Worker sanal işlem yapar; gerçek OKX emri göndermez. Bu deneysel Worker henüz PWA arayüzündeki GitHub cüzdan kontrolünün yerine geçmez.
+## Cloudflare sunucusu
+Sanal bot GitHub Actions'ta çalışır; cüzdanı ve haber arşivini `CLOUDFLARE_API_TOKEN` Actions secret'ıyla Cloudflare KV'ye aktarır. Cloudflare Worker, PWA'ya `/bot` ve `/news` uç noktalarından bu verileri sunar; `/health` çalışma durumunu gösterir. Worker'ı güncellemek için **Actions → Deploy Cloudflare Worker → Run workflow** çalıştırın. Bot sanal işlem yapar ve OKX'e gerçek emir göndermez. Başlatma/duraklatma/sıfırlama kontrolleri GitHub cüzdan kontrolünde kalır.
 
 ## Strateji
 - **T3 Girdileri:** Periyot `7`, faktör `0.7`, onay `3` mum.
