@@ -35,6 +35,8 @@ jobs:
         if: github.event_name == 'push'
         shell: bash
         run: |
+          git config user.name "okx-bot"
+          git config user.email "okx-bot@users.noreply.github.com"
           git pull --rebase --quiet
           python okx_bot.py || exit 1
           curl --fail-with-body --silent --show-error \

@@ -144,6 +144,16 @@ def apply_risk_levels(position, atr):
     return True
 
 
+def recent_range(sym, since_ms):
+    rows = api(
+        f"/api/v5/market/candles?instId={sym}&bar=1m&limit=200"
+    )
+    rows = [row for row in rows if int(row[0]) + 60_000 > since_ms]
+    if not rows:
+        return None
+    return min(float(row[3]) for row in rows), max(float(row[2]) for row in rows)
+
+
 def stamp():  # Türkiye saati
     return time.strftime("%d.%m %H:%M", time.gmtime(time.time() + 3 * 3600))
 
@@ -161,6 +171,25 @@ def sell(s, sym, price, qty, why):
         del s["pos"][sym]
     s["history"] = (s["history"] + [f"{stamp()} SAT {sym} {why} @{price} {pnl:+.2f}"])[-60:]
     print("SAT", sym, why, round(pnl, 2))
+
+
+def manage_position(s, sym, price, low, high, analysis):
+    p = s["pos"][sym]
+    reason = (
+        "stop" if low <= p["stop"]
+        else "EMA21" if analysis and analysis["c"] < analysis["em"]
+        else "T3 SAT" if analysis and analysis["state"] == -1
+        else ""
+    )
+    if reason:
+        fill = min(price, p["stop"]) if reason == "stop" else price
+        sell(s, sym, fill, p["units"], reason)
+        return
+
+    while sym in s["pos"] and p["hit"] < len(p["tp"]) and high >= p["tp"][p["hit"]]:
+        p["hit"] += 1
+        qty = p["units"] if p["hit"] == 3 else p["units0"] * 0.33
+        sell(s, sym, p["tp"][p["hit"] - 1], qty, f"TP{p['hit']}")
 
 
 def control():
@@ -194,14 +223,11 @@ def run():
             if x and "atr" not in p:
                 apply_risk_levels(p, x["atr"])
             price = float(ticks[sym]["last"])
-            why = ("stop" if price <= p["stop"] else "EMA21" if x and x["c"] < x["em"]
-                   else "T3 SAT" if x and x["state"] == -1 else "")
-            if why:
-                sell(s, sym, price, p["units"], why)
-                continue
-            while sym in s["pos"] and price >= p["tp"][p["hit"]]:
-                p["hit"] += 1
-                sell(s, sym, price, p["units"] if p["hit"] == 3 else p["units0"] * .33, f"TP{p['hit']}")
+            since = int(p.get("exit_checked_at", s.get("updated", 0) * 1000))
+            price_range = recent_range(sym, since)
+            low, high = price_range or (price, price)
+            p["exit_checked_at"] = int(time.time() * 1000)
+            manage_position(s, sym, price, low, high, x)
         except Exception as e:
             print("Yönetim hatası", sym, e)
 
@@ -238,7 +264,9 @@ def run():
                 if len(rows) < 40 or not formula(rule, rows):
                     continue
             info["formul"] += 1
-            position = {"entry": price, "units": 0, "units0": 0, "stop": 0, "hit": 0, "pnl": 0.0, "scan": "Takipçi" if rule else ""}
+            now_ms = int(time.time() * 1000)
+            position = {"entry": price, "units": 0, "units0": 0, "stop": 0, "hit": 0, "pnl": 0.0, "scan": "Takipçi" if rule else "",
+                        "entry_ts": now_ms, "exit_checked_at": now_ms}
             if not apply_risk_levels(position, x["atr"]):
                 continue
             sd = price - position["stop"]

@@ -1,6 +1,12 @@
 import unittest
 
-from okx_bot import apply_risk_levels, ensure_volume, risk_levels, sell
+from okx_bot import (
+    apply_risk_levels,
+    ensure_volume,
+    manage_position,
+    risk_levels,
+    sell,
+)
 
 
 class WalletVolumeTests(unittest.TestCase):
@@ -50,6 +56,53 @@ class WalletVolumeTests(unittest.TestCase):
         self.assertTrue(apply_risk_levels(position, 2))
         self.assertEqual(position["stop"], 97)
         self.assertEqual(position["tp"], [103, 106, 109])
+
+    def test_stop_triggers_when_intrabar_low_touches_stop(self):
+        wallet = self.wallet_with_position()
+
+        manage_position(wallet, "BTC-USDT", 99, 96, 100, None)
+
+        self.assertNotIn("BTC-USDT", wallet["pos"])
+        self.assertIn("SAT BTC-USDT stop @97 ", wallet["history"][-1])
+
+    def test_target_triggers_when_intrabar_high_touches_target(self):
+        wallet = self.wallet_with_position()
+
+        manage_position(wallet, "BTC-USDT", 102, 99, 103, None)
+
+        position = wallet["pos"]["BTC-USDT"]
+        self.assertEqual(position["hit"], 1)
+        self.assertAlmostEqual(position["units"], 6.7)
+        self.assertIn("SAT BTC-USDT TP1 @103", wallet["history"][-1])
+
+    def test_stop_wins_if_same_candle_touches_stop_and_target(self):
+        wallet = self.wallet_with_position()
+
+        manage_position(wallet, "BTC-USDT", 100, 96, 110, None)
+
+        self.assertNotIn("BTC-USDT", wallet["pos"])
+        self.assertIn("SAT BTC-USDT stop @97 ", wallet["history"][-1])
+
+    @staticmethod
+    def wallet_with_position():
+        return {
+            "bal": 1000,
+            "vol": 0,
+            "n": 0,
+            "w": 0,
+            "history": [],
+            "pos": {
+                "BTC-USDT": {
+                    "entry": 100,
+                    "units": 10,
+                    "units0": 10,
+                    "stop": 97,
+                    "tp": [103, 106, 109],
+                    "hit": 0,
+                    "pnl": 0,
+                },
+            },
+        }
 
 
 if __name__ == "__main__":
