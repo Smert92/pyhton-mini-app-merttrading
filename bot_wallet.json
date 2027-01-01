@@ -1,20 +1,41 @@
 {
  "bal": 1000.0,
- "pos": {},
- "last": {},
+ "pos": {
+  "PENGU-USDT": {
+   "entry": 0.003762,
+   "units": 142123.7909857541,
+   "units0": 142123.7909857541,
+   "stop": 0.0037268194016967845,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "atr": 2.3453732202143718e-05,
+   "tp": [
+    0.003797180598303216,
+    0.0038323611966064315,
+    0.0038675417949096467
+   ],
+   "now": 0.003762
+  }
+ },
+ "last": {
+  "PENGU-USDT": 1798823100000
+ },
  "n": 0,
  "w": 0,
- "vol": 0.0,
- "history": [],
+ "vol": 534.669701688407,
+ "history": [
+  "01.01 20:35 AL PENGU-USDT 0.003762"
+ ],
  "reset_id": 1798824671,
- "paused": true,
+ "paused": false,
  "equity": 1000.0,
- "updated": 1798824727,
+ "updated": 1798825009,
  "info": {
-  "buyuk": 0,
-  "sinyal": 0,
-  "formul": 0,
-  "alinan": 0,
+  "buyuk": 332,
+  "sinyal": 129,
+  "formul": 1,
+  "alinan": 1,
   "formulAcik": true,
   "ftf": "2H"
  }
