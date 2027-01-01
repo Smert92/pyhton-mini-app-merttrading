@@ -14,7 +14,7 @@
     0.8105070000000001,
     0.8223104999999999
    ],
-   "now": 0.7869
+   "now": 0.7846
   },
   "PENGU-USDT": {
    "entry": 0.003748,
@@ -29,7 +29,7 @@
     0.00386044,
     0.00391666
    ],
-   "now": 0.003748
+   "now": 0.00377
   }
  },
  "last": {
@@ -45,13 +45,13 @@
  ],
  "reset_id": 1798823556,
  "paused": false,
- "equity": 1000.0,
- "updated": 1798823931,
+ "equity": 1000.98,
+ "updated": 1798824185,
  "info": {
   "buyuk": 332,
-  "sinyal": 162,
-  "formul": 2,
-  "alinan": 2,
+  "sinyal": 160,
+  "formul": 0,
+  "alinan": 0,
   "formulAcik": true,
   "ftf": "2H"
  }
