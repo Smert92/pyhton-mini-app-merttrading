@@ -1,19 +1,107 @@
 {
  "bal": 1000.0,
- "pos": {},
- "last": {},
+ "pos": {
+  "FARTCOIN-USDT-SWAP": {
+   "entry": 0.06931,
+   "units": 4809.31082575867,
+   "units0": 4809.31082575867,
+   "stop": 0.06827035,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.07034964999999999,
+    0.0713893,
+    0.07242894999999999
+   ],
+   "now": 0.06931
+  },
+  "TIA-USDT-SWAP": {
+   "entry": 0.2671,
+   "units": 1247.9720454261826,
+   "units0": 1247.9720454261826,
+   "stop": 0.2630935,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.2711065,
+    0.275113,
+    0.27911949999999996
+   ],
+   "now": 0.2671
+  },
+  "POPCAT-USDT-SWAP": {
+   "entry": 0.03058,
+   "units": 10900.37061260083,
+   "units0": 10900.37061260083,
+   "stop": 0.0301213,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.031038699999999995,
+    0.0314974,
+    0.031956099999999994
+   ],
+   "now": 0.03058
+  },
+  "TIA-USDT": {
+   "entry": 0.2679,
+   "units": 1244.2453651860146,
+   "units0": 1244.2453651860146,
+   "stop": 0.26388150000000005,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    0.2719185,
+    0.27593700000000004,
+    0.2799555
+   ],
+   "now": 0.2679
+  },
+  "QUANT-USDT-SWAP": {
+   "entry": 116.6,
+   "units": 2.858776443682104,
+   "units0": 2.858776443682104,
+   "stop": 114.851,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "tp": [
+    118.34899999999999,
+    120.098,
+    121.84699999999998
+   ],
+   "now": 116.6
+  }
+ },
+ "last": {
+  "FARTCOIN-USDT-SWAP": 1798798500000,
+  "TIA-USDT-SWAP": 1798796700000,
+  "POPCAT-USDT-SWAP": 1798786800000,
+  "TIA-USDT": 1798796700000,
+  "QUANT-USDT-SWAP": 1798785000000
+ },
  "n": 0,
  "w": 0,
- "history": [],
+ "history": [
+  "01.01 16:00 AL FARTCOIN-USDT-SWAP 0.06931",
+  "01.01 16:00 AL TIA-USDT-SWAP 0.2671",
+  "01.01 16:00 AL POPCAT-USDT-SWAP 0.03058",
+  "01.01 16:01 AL TIA-USDT 0.2679",
+  "01.01 16:01 AL QUANT-USDT-SWAP 116.6"
+ ],
  "reset_id": 1798807936,
- "paused": true,
+ "paused": false,
  "equity": 1000.0,
- "updated": 1798808283,
+ "updated": 1798808584,
  "info": {
-  "buyuk": 0,
-  "sinyal": 0,
-  "formul": 0,
-  "alinan": 0,
+  "buyuk": 549,
+  "sinyal": 98,
+  "formul": 5,
+  "alinan": 5,
   "formulAcik": true,
   "ftf": "2H"
  }
