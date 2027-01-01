@@ -37,7 +37,10 @@ async def kv_get(kv, key, default):
     if isinstance(value, (bytes, bytearray)):
         value = bytes(value).decode("utf-8")
     if not isinstance(value, str):
-        raise TypeError(f"KV value for {key} must be a string")
+        raise TypeError(
+            f"KV value for {key} must be a string, got "
+            f"{type(value).__module__}.{type(value).__name__}"
+        )
     if not value:
         raise ValueError(f"KV value for {key} is empty")
     return json.loads(value)
