@@ -3,7 +3,7 @@ import time
 import traceback
 
 from js import fetch
-from pyodide.ffi import jsnull
+from pyodide.ffi import jsnull, to_js
 from workers import Response, WorkerEntrypoint
 
 
@@ -25,7 +25,8 @@ def to_python(value):
 
 
 async def js_json(url):
-    response = await fetch(url, {"headers": {"User-Agent": "merttrading-cloudflare-bot"}})
+    options = to_js({"headers": {"User-Agent": "merttrading-cloudflare-bot"}})
+    response = await fetch(url, options)
     if not response.ok:
         raise RuntimeError("OKX request failed: " + str(response.status))
     return to_python(await response.json())
