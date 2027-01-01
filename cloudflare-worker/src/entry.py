@@ -1,3 +1,4 @@
+import asyncio
 import json
 import time
 import traceback
@@ -29,7 +30,7 @@ async def js_json(url):
     options = to_js({"headers": {"User-Agent": "merttrading-cloudflare-bot"}})
     primary_url = url.replace("https://www.okx.com/", "https://aws.okx.com/", 1)
     response = await fetch(primary_url, options)
-    if not response.ok:
+    if not response.ok and response.status != 429:
         fallback_url = primary_url.replace("https://aws.okx.com/", "https://www.okx.com/", 1)
         if fallback_url != primary_url:
             response = await fetch(fallback_url, options)
@@ -237,6 +238,7 @@ class Default(WorkerEntrypoint):
                     continue
                 examined += 1
                 try:
+                    await asyncio.sleep(0.1)
                     candle_data = await js_json(
                         "https://www.okx.com/api/v5/market/candles"
                         "?instId=" + symbol + "&bar=15m&limit=200"
