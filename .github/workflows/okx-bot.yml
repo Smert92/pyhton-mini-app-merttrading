@@ -5,7 +5,7 @@ on:
     - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
   workflow_dispatch:
   push:
-    paths: ["bot_control.json"]
+    paths: ["bot_control.json", "okx_bot.py"]
 
 permissions:
   contents: write

@@ -1,6 +1,6 @@
 import unittest
 
-from okx_bot import ensure_volume, sell
+from okx_bot import ensure_volume, risk_levels, sell
 
 
 class WalletVolumeTests(unittest.TestCase):
@@ -37,6 +37,12 @@ class WalletVolumeTests(unittest.TestCase):
         ensure_volume(wallet)
 
         self.assertEqual(wallet["vol"], 120)
+
+    def test_stop_and_targets_are_based_on_entry_atr(self):
+        stop_distance, targets = risk_levels(100, 2)
+
+        self.assertEqual(stop_distance, 3)
+        self.assertEqual(targets, [103, 106, 109])
 
 
 if __name__ == "__main__":

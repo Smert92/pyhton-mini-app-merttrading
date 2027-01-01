@@ -129,6 +129,12 @@ def add_volume(s, price, units):
     s["vol"] = float(s.get("vol", 0)) + float(price) * float(units)
 
 
+def risk_levels(price, atr):
+    stop_distance = atr * 1.5
+    targets = [price + atr * multiple for multiple in (1.5, 3, 4.5)]
+    return stop_distance, targets
+
+
 def stamp():  # Türkiye saati
     return time.strftime("%d.%m %H:%M", time.gmtime(time.time() + 3 * 3600))
 
@@ -221,10 +227,12 @@ def run():
                 if len(rows) < 40 or not formula(rule, rows):
                     continue
             info["formul"] += 1
-            sd = price * 0.015
+            sd, targets = risk_levels(price, x["atr"])
+            if not 0 < sd < price:
+                continue
             units = min(s["bal"] * RISK / sd, s["bal"] * LEV / MAXP / price)
             s["pos"][sym] = {"entry": price, "units": units, "units0": units, "stop": price - sd, "hit": 0, "pnl": 0.0, "scan": "Takipçi" if rule else "",
-                             "tp": [price * m for m in (1.015, 1.03, 1.045)]}
+                             "tp": targets}
             add_volume(s, price, units)
             s["last"][sym] = x["flip"]
             info["alinan"] += 1
