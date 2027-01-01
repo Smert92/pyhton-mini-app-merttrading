@@ -1,37 +1,18 @@
 {
  "bal": 1000.0,
- "pos": {
-  "POPCAT-USDT-SWAP": {
-   "entry": 0.03486,
-   "units": 9562.05775482884,
-   "units0": 9562.05775482884,
-   "stop": 0.0343371,
-   "hit": 0,
-   "pnl": 0.0,
-   "scan": "Takip\u00e7i",
-   "tp": [
-    0.0353829,
-    0.0359058,
-    0.0364287
-   ],
-   "now": 0.03495
-  }
- },
- "last": {
-  "POPCAT-USDT-SWAP": 1798812000000
- },
+ "pos": {},
+ "last": {},
  "n": 0,
  "w": 0,
- "history": [
-  "01.01 19:43 AL POPCAT-USDT-SWAP 0.03486"
- ],
- "reset_id": 1798811414,
- "paused": false,
- "equity": 1000.86,
- "updated": 1798822547,
+ "vol": 0.0,
+ "history": [],
+ "reset_id": 1798822796,
+ "paused": true,
+ "equity": 1000.0,
+ "updated": 1798822843,
  "info": {
-  "buyuk": 533,
-  "sinyal": 72,
+  "buyuk": 0,
+  "sinyal": 0,
   "formul": 0,
   "alinan": 0,
   "formulAcik": true,
