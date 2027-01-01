@@ -14,7 +14,7 @@
     0.0359058,
     0.0364287
    ],
-   "now": 0.03486
+   "now": 0.03515
   }
  },
  "last": {
@@ -27,13 +27,13 @@
  ],
  "reset_id": 1798811414,
  "paused": false,
- "equity": 1000.0,
- "updated": 1798821950,
+ "equity": 1002.77,
+ "updated": 1798822247,
  "info": {
   "buyuk": 533,
-  "sinyal": 79,
-  "formul": 1,
-  "alinan": 1,
+  "sinyal": 61,
+  "formul": 0,
+  "alinan": 0,
   "formulAcik": true,
   "ftf": "2H"
  }
