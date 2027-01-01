@@ -1,0 +1,61 @@
+name: OKX Sanal Bot
+
+on:
+  schedule:
+    - cron: "3,8,13,18,23,28,33,38,43,48,53,58 * * * *"
+  workflow_dispatch:
+  push:
+    paths: ["bot_control.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: okx-bot
+  cancel-in-progress: false  # çalışan döngü kesilmez, komutu kendisi okur
+
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Botu döngüde çalıştır (yaklaşık 25 dk)
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          REF: ${{ github.ref_name }}
+        run: |
+          set +e  # tek bir hata döngüyü durdurmasın
+          git config user.name "okx-bot"
+          git config user.email "okx-bot@users.noreply.github.com"
+          KV="https://api.cloudflare.com/client/v4/accounts/56db84de2d6a02c1e9a416b7c2cf6cc3/storage/kv/namespaces/43ce2d0ddcc942b79d7731c107e83ffe/values/bot_wallet"
+          end=$((SECONDS+${LOOP:-1500})); last=-999; old=""
+          while [ $SECONDS -lt $end ]; do
+            git rebase --abort 2>/dev/null
+            git fetch -q origin "$REF" && git reset -q --hard "origin/$REF"
+            if python okx_bot.py; then
+              # önce GitHub'a kaydet, Cloudflare sonra
+              git add bot_wallet.json
+              git diff --cached --quiet || git commit -qm "bot cüzdanı"
+              git push -q || { git pull -q --rebase && git push -q; } || echo "::warning::Cüzdan GitHub'a kaydedilemedi"
+              # KV yazma sınırı: yalnız işlem olunca ya da 3 dakikada bir
+              sig=$(python -c "import json;s=json.load(open('bot_wallet.json'));print(s['bal'],s.get('paused'),{k:p['units'] for k,p in s['pos'].items()})")
+              if [ "$sig" != "$old" ] || [ $((SECONDS-last)) -ge 180 ]; then
+                if curl --fail-with-body -sS -X PUT -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H "Content-Type: application/json" --data-binary @bot_wallet.json -o /dev/null "$KV"; then
+                  old="$sig"; last=$SECONDS
+                else
+                  echo "::warning::Cloudflare KV güncellenemedi"
+                fi
+              fi
+            else
+              echo "::warning::Bot turu başarısız"
+            fi
+            sleep ${PAUSE:-30}
+          done
