@@ -1,23 +1,46 @@
 {
  "bal": 1000.0,
- "pos": {},
- "last": {},
+ "pos": {
+  "NG-USDT-SWAP": {
+   "entry": 2.747,
+   "units": 91.00837277029487,
+   "units0": 91.00837277029487,
+   "stop": 2.7292421244891365,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "entry_ts": 1798882130860,
+   "exit_checked_at": 1798882130860,
+   "atr": 0.011838583673908798,
+   "tp": [
+    2.7647578755108633,
+    2.782515751021726,
+    2.8002736265325896
+   ],
+   "now": 2.747
+  }
+ },
+ "last": {
+  "NG-USDT-SWAP": 1798876800000
+ },
  "n": 0,
  "w": 0,
- "vol": 0.0,
- "history": [],
+ "vol": 250.0,
+ "history": [
+  "02.01 12:28 AL NG-USDT-SWAP 2.747 91.00837277029487 250.0"
+ ],
  "reset_id": 1798881507,
- "paused": true,
+ "paused": false,
  "equity": 1000.0,
- "updated": 1798882027,
+ "updated": 1798882141,
  "info": {
-  "buyuk": 0,
-  "sinyal": 0,
-  "formul": 0,
-  "alinan": 0,
+  "buyuk": 53,
+  "sinyal": 10,
+  "formul": 1,
+  "alinan": 1,
   "allocation": 25.0,
   "maxPositions": 4,
-  "formulAcik": false,
+  "formulAcik": true,
   "ftf": "1H"
  }
 }
