@@ -1,1 +1,1 @@
-{"paused":false,"updated":1798889777,"reset":1798889760,"entry":"5m","per":5,"fac":0.7,"conf":3,"formula":"volume > vsma(10) * 2 and change > 2 and close > ema(20) and volume * close > 500000","ftf":"1D","fbot":true,"allocation":25}
+{"paused":true,"updated":1798889780,"reset":1798889760,"entry":"5m","per":5,"fac":0.7,"conf":3,"formula":"volume > vsma(10) * 2 and change > 2 and close > ema(20) and volume * close > 500000","ftf":"1D","fbot":true,"allocation":25}
