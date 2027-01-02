@@ -10,7 +10,7 @@
    "pnl": 0.0,
    "scan": "Takip\u00e7i",
    "entry_ts": 1798914929768,
-   "exit_checked_at": 1798914929768,
+   "exit_checked_at": 1798915096844,
    "atr": 0.00030360523567626266,
    "tp": [
     0.010636407853514395,
@@ -18,7 +18,7 @@
     0.011547223560543184
    ],
    "lev": 4.0,
-   "now": 0.010181
+   "now": 0.01003
   },
   "BICO-USDT": {
    "entry": 0.01032,
@@ -29,7 +29,7 @@
    "pnl": 0.0,
    "scan": "Takip\u00e7i",
    "entry_ts": 1798914952382,
-   "exit_checked_at": 1798914952382,
+   "exit_checked_at": 1798915097343,
    "atr": 0.00030176367930533803,
    "tp": [
     0.010772645518958006,
@@ -37,7 +37,7 @@
     0.01167793655687402
    ],
    "lev": 1.0,
-   "now": 0.01032
+   "now": 0.01014
   }
  },
  "last": {
@@ -52,14 +52,14 @@
   "02.01 21:35 AL BICO-USDT 0.01032 9689.922480620156 100.00000000000001"
  ],
  "reset_id": 1798914547,
- "paused": false,
- "equity": 1000.0,
- "updated": 1798915063,
+ "paused": true,
+ "equity": 992.32,
+ "updated": 1798915097,
  "info": {
-  "buyuk": 296,
-  "sinyal": 214,
-  "formul": 2,
-  "alinan": 2,
+  "buyuk": 0,
+  "sinyal": 0,
+  "formul": 0,
+  "alinan": 0,
   "allocation": 10.0,
   "maxPositions": 10,
   "formulAcik": true,
