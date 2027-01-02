@@ -9,14 +9,14 @@
  "reset_id": 1798901842,
  "paused": true,
  "equity": 1000.0,
- "updated": 1798902584,
+ "updated": 1798902617,
  "info": {
   "buyuk": 0,
   "sinyal": 0,
   "formul": 0,
   "alinan": 0,
-  "allocation": 25.0,
-  "maxPositions": 4,
+  "allocation": 10.0,
+  "maxPositions": 10,
   "formulAcik": false,
   "ftf": "1D"
  }
