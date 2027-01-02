@@ -1,1 +1,1 @@
-{"paused":true,"updated":1798903977,"reset":1798901842,"entry":"15m","per":5,"fac":0.7,"conf":3,"formula":"volume > vsma(10) * 2 and change > 2 and close > ema(20) and volume * close > 500000","ftf":"1D","fbot":true,"allocation":10,"lev":3,"watch":["BICO-USDT-SWAP"]}
+{"paused":true,"updated":1798903983,"reset":1798903982,"entry":"15m","per":5,"fac":0.7,"conf":3,"formula":"volume > vsma(10) * 2 and change > 2 and close > ema(20) and volume * close > 500000","ftf":"1D","fbot":true,"allocation":10,"lev":3,"watch":["BICO-USDT-SWAP"]}
