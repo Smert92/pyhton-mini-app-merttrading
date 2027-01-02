@@ -19,12 +19,12 @@
   "02.01 13:39 SAT LIGHT-USDT-SWAP TP3 @0.29340180326701154 +3.43"
  ],
  "reset_id": 1798881507,
- "paused": false,
+ "paused": true,
  "equity": 1009.6,
- "updated": 1798889654,
+ "updated": 1798889664,
  "info": {
-  "buyuk": 57,
-  "sinyal": 17,
+  "buyuk": 0,
+  "sinyal": 0,
   "formul": 0,
   "alinan": 0,
   "allocation": 25.0,
