@@ -1,20 +1,44 @@
 {
  "bal": 1000.0,
- "pos": {},
- "last": {},
+ "pos": {
+  "BICO-USDT": {
+   "entry": 0.0095,
+   "units": 10526.315789473685,
+   "units0": 10526.315789473685,
+   "stop": 0.009147317747007559,
+   "hit": 0,
+   "pnl": 0.0,
+   "scan": "Takip\u00e7i",
+   "entry_ts": 1798904163414,
+   "exit_checked_at": 1798904163414,
+   "atr": 0.0002351215019949606,
+   "tp": [
+    0.009852682252992441,
+    0.010205364505984882,
+    0.010558046758977323
+   ],
+   "lev": 1.0,
+   "now": 0.0095
+  }
+ },
+ "last": {
+  "BICO-USDT": 1798892100000
+ },
  "n": 0,
  "w": 0,
- "vol": 0.0,
- "history": [],
+ "vol": 100.0,
+ "history": [
+  "02.01 18:36 AL BICO-USDT 0.0095 10526.315789473685 100.0"
+ ],
  "reset_id": 1798904066,
- "paused": true,
+ "paused": false,
  "equity": 1000.0,
- "updated": 1798904074,
+ "updated": 1798904182,
  "info": {
-  "buyuk": 0,
-  "sinyal": 0,
-  "formul": 0,
-  "alinan": 0,
+  "buyuk": 102,
+  "sinyal": 16,
+  "formul": 1,
+  "alinan": 1,
   "allocation": 10.0,
   "maxPositions": 10,
   "formulAcik": true,
