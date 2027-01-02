@@ -10,7 +10,7 @@
    "pnl": 0.0,
    "scan": "Takip\u00e7i",
    "entry_ts": 1798904290646,
-   "exit_checked_at": 1798908207040,
+   "exit_checked_at": 1798908389517,
    "atr": 0.00023725822709421172,
    "tp": [
     0.009822887340641318,
@@ -18,7 +18,7 @@
     0.010534662021923952
    ],
    "lev": 2.0,
-   "now": 0.009536
+   "now": 0.009617
   }
  },
  "last": {
@@ -38,11 +38,11 @@
  ],
  "reset_id": 1798904066,
  "paused": false,
- "equity": 998.42,
- "updated": 1798908356,
+ "equity": 1000.13,
+ "updated": 1798908536,
  "info": {
   "buyuk": 262,
-  "sinyal": 55,
+  "sinyal": 46,
   "formul": 0,
   "alinan": 0,
   "allocation": 10.0,
