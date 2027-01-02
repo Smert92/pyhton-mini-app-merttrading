@@ -1,6 +1,6 @@
 # MERTTRADİNGALGOBOTH
 
-Tillson T3 (7, 0.7), EMA21 ve çoklu zaman dilimi (`G / 2S / 1S → 15dk`) onaylı kâğıt üstü alım-satım simülatörü (**gerçek emir yok, yatırım tavsiyesi değildir**). OKX bağlantısında seçili ürün türlerindeki tüm canlı marketler $1.000 sanal cüzdanla taranır ve simüle edilir.
+Tillson T3 (5, 0.7), EMA21 ve çoklu zaman dilimi (/ 2S / 1S → 15dk-5dk`) onaylı kâğıt üstü alım-satım simülatörü (**gerçek emir yok, yatırım tavsiyesi değildir**). OKX bağlantısında seçili ürün türlerindeki tüm canlı marketler $1.000 sanal cüzdanla taranır ve simüle edilir.
 
 ## Canlı Uygulama (PWA)
 Tarayıcıdan açın veya cihazınıza uygulama olarak kurun:
@@ -18,9 +18,9 @@ Ayarlar tarayıcıda (`localStorage`) saklanır ve `sw.js` sayesinde çevrimdı�
 Sanal bot GitHub Actions'ta çalışır; cüzdanı ve haber arşivini `CLOUDFLARE_API_TOKEN` Actions secret'ıyla Cloudflare KV'ye aktarır. Cloudflare Worker, PWA'ya `/bot` ve `/news` uç noktalarından bu verileri sunar; `/health` çalışma durumunu gösterir. Parametreler'deki **Bulut botu · cüzdan payı/pozisyon** ayarı işlem başına kullanılacak cüzdan yüzdesini belirler; varsayılan `%25` ile en fazla dört pozisyon açılır. Worker'ı güncellemek için **Actions → Deploy Cloudflare Worker → Run workflow** çalıştırın. Bot sanal işlem yapar ve OKX'e gerçek emir göndermez. Başlatma/duraklatma/sıfırlama kontrolleri GitHub cüzdan kontrolünde kalır.
 
 ## Strateji
-- **T3 Girdileri:** Periyot `7`, faktör `0.7`, onay `3` mum.
+- **T3 Girdileri:** Periyot `5`, faktör `0.7`, onay `3` mum.
 - **Tek işlem zaman dilimi:** Pozisyonlar yalnızca **15 dk** zaman diliminde açılır (1S, 2S ve G'de ayrı pozisyon açılmaz).
-- **Önce büyük zaman dilimi kontrolü:** **G**, **2S** ve **1S** üçü birden T3 AL konumunda ve kendi EMA21 üstündeyken, 15 dk'da da 3 mum T3 AL onayı + EMA21 üstü oluşursa pozisyon açılır.
+- **Önce büyük zaman dilimi kontrolü: **2S** ve **1S** üçü birden T3 AL konumunda ve kendi EMA21 üstündeyken, 15 dk'da da 3 mum T3 AL onayı + EMA21 üstü oluşursa pozisyon açılır.
 - **Çıkış ve hedefler:** `ATR×1.5` stop, 15 dk veya günlük EMA21 altı kapanış, 15 dk T3 SAT ya da haber stopu. Kademeli kâr alma hedefleri `ATR×1.5 / ×3.0 / ×4.5` (`%33 / %33 / kalan %34`).
 - **OKX sanal işlem:** Bot başlatıldığında seçili Spot, Swap veya Vadeli türlerindeki tüm ürünler sırayla taranır. Mevcut T3/EMA21 ve çoklu zaman dilimi koşulları aynen uygulanır; sanal pozisyonlar yalnızca uygulama içindeki cüzdanda tutulur. Mum istekleri 100 ms arayla sınırlandırılır; OKX'e emir gönderilmez.
 
